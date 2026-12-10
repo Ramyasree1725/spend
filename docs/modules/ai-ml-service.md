@@ -1,7 +1,4 @@
-﻿# Python AI/ML Service Module
+﻿# SmartSpend AI - feat/ai-ml-service
 
-TF-IDF + LogisticRegression expense categorizer, Linear/RandomForest monthly prediction, IsolationForest anomaly detection, and grounded finance chatbot.
-
-- Branch: `feat/ai-ml-service`
-- Target: `main`
+Feature branch #3 targeting `main`.
 
