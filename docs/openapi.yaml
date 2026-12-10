@@ -1,0 +1,258 @@
+openapi: 3.0.3
+info:
+  title: SmartSpend AI REST API
+  version: 1.0.0
+  description: >
+    Intelligent Personal Finance & Expense Management API powering React frontend,
+    MongoDB persistence, JWT authentication, and Python Scikit-learn ML insights.
+servers:
+  - url: http://localhost:5000/api
+    description: Local Development Server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    IncomeInput:
+      type: object
+      required: [title, amount]
+      properties:
+        title: { type: string, example: Monthly Salary }
+        amount: { type: number, example: 42000 }
+        category: { type: string, enum: [Salary, Freelancing, Business, Part-time Work, Other Income] }
+        date: { type: string, format: date }
+        description: { type: string }
+    ExpenseInput:
+      type: object
+      required: [title, amount]
+      properties:
+        title: { type: string, example: Organic Vegetables }
+        amount: { type: number, example: 450 }
+        category: { type: string, example: Food }
+        paymentType: { type: string, enum: [UPI, Card, Cash, NetBanking] }
+        date: { type: string, format: date }
+        description: { type: string }
+    BudgetInput:
+      type: object
+      required: [totalBudget]
+      properties:
+        month: { type: integer, minimum: 1, maximum: 12 }
+        year: { type: integer, example: 2026 }
+        totalBudget: { type: number, example: 20000 }
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              limit: { type: number }
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: API health check
+      security: []
+      responses:
+        '200': { description: Backend online }
+  /auth/register:
+    post:
+      summary: Register a new user account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                currency: { type: string, enum: [INR, USD, EUR] }
+      responses:
+        '201': { description: Account created with JWT }
+        '409': { description: Email already exists }
+  /auth/login:
+    post:
+      summary: Authenticate user and return JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /auth/forgot-password:
+    post:
+      summary: Generate password reset code
+      security: []
+      responses:
+        '200': { description: Reset code generated }
+  /auth/reset-password:
+    post:
+      summary: Reset password with verification code
+      security: []
+      responses:
+        '200': { description: Password updated }
+  /auth/me:
+    get:
+      summary: Get current authenticated profile
+      responses:
+        '200': { description: User profile }
+  /auth/export-data:
+    get:
+      summary: Export all user-owned records as JSON
+      responses:
+        '200': { description: Exported user data }
+  /dashboard:
+    get:
+      summary: Aggregated user dashboard summary & AI analysis
+      responses:
+        '200': { description: Dashboard summary }
+  /incomes:
+    get:
+      summary: List user incomes
+      responses:
+        '200': { description: Income list }
+    post:
+      summary: Add income record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IncomeInput' }
+      responses:
+        '201': { description: Created }
+  /incomes/{id}:
+    put:
+      summary: Update income record
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Updated }
+    delete:
+      summary: Delete income record
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Deleted }
+  /expenses:
+    get:
+      summary: List user expenses
+      responses:
+        '200': { description: Expense list }
+    post:
+      summary: Add expense record and evaluate budget/anomaly alerts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExpenseInput' }
+      responses:
+        '201': { description: Created }
+  /expenses/{id}:
+    put:
+      summary: Update expense record
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Updated }
+    delete:
+      summary: Delete expense record
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Deleted }
+  /budgets:
+    get:
+      summary: Get user monthly budgets
+      responses:
+        '200': { description: Budgets }
+    post:
+      summary: Create or update monthly budget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BudgetInput' }
+      responses:
+        '201': { description: Saved }
+  /goals:
+    get:
+      summary: List savings goals
+      responses:
+        '200': { description: Goals }
+    post:
+      summary: Create savings goal
+      responses:
+        '201': { description: Created }
+  /bills:
+    get:
+      summary: List bill & subscription reminders
+      responses:
+        '200': { description: Bills }
+    post:
+      summary: Create bill reminder
+      responses:
+        '201': { description: Created }
+  /notifications:
+    get:
+      summary: List user notifications
+      responses:
+        '200': { description: Notifications }
+  /reports/monthly:
+    get:
+      summary: Fetch incomes and expenses for report generation
+      responses:
+        '200': { description: Report dataset }
+  /ai/categorize:
+    post:
+      summary: Classify expense description into category
+      responses:
+        '200': { description: Predicted category & confidence }
+  /ai/predictions:
+    get:
+      summary: Forecast next month spending using historical series
+      responses:
+        '200': { description: Forecast & trend }
+  /ai/analyze:
+    get:
+      summary: Analyze spending patterns, anomalies, and saving suggestions
+      responses:
+        '200': { description: Analysis payload }
+  /ai/chat:
+    post:
+      summary: Ask personal finance assistant grounded in user data
+      responses:
+        '200': { description: Assistant reply }
+  /feedback:
+    get:
+      summary: List user feedback tickets
+      responses:
+        '200': { description: Feedback list }
+    post:
+      summary: Submit feedback or support request
+      responses:
+        '201': { description: Submitted }
+  /admin/stats:
+    get:
+      summary: Admin platform analytics
+      responses:
+        '200': { description: Stats }
+        '403': { description: Admin required }
+  /admin/users:
+    get:
+      summary: List all registered users (Admin)
+      responses:
+        '200': { description: User list }

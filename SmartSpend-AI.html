@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartSpend AI — Intelligent Personal Finance & Expense Manager</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --navy: #0b1120;
+      --navy-hover: #1e293b;
+      --primary: #7c3aed;
+      --primary-2: #2563eb;
+      --emerald: #10b981;
+      --rose: #ef4444;
+      --amber: #f59e0b;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    html.dark {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all .15s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary {
+      background: var(--surface); color: var(--text); border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-2); }
+    .btn-danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+    .input {
+      width: 100%; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); padding: 10px 13px; font-size: 13px;
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); }
+    .label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; box-shadow: var(--shadow);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .badge-violet { background: rgba(124,58,237,.12); color: #7c3aed; }
+    .badge-emerald { background: rgba(16,185,129,.14); color: #059669; }
+    .badge-rose { background: rgba(239,68,68,.14); color: #dc2626; }
+    .badge-amber { background: rgba(245,158,11,.15); color: #d97706; }
+
+    /* Grids */
+    .grid { display: grid; gap: 18px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .split-1-2 { display: grid; gap: 20px; grid-template-columns: 340px 1fr; }
+    @media (max-width: 960px) { .split-1-2 { grid-template-columns: 1fr; } }
+
+    /* Public / Auth Views */
+    .pub-nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,.9); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    html.dark .pub-nav { background: rgba(15,23,42,.9); }
+    .pub-wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+    .pub-nav-inner { height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; text-decoration: none; color: inherit; cursor: pointer; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 52px 0 64px; }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding: 32px 0; } }
+    .hero h1 { font-size: clamp(30px, 4.5vw, 46px); line-height: 1.12; margin: 14px 0; font-weight: 800; letter-spacing: -0.02em; }
+    .grad-text { background: linear-gradient(135deg, var(--primary), var(--primary-2)); -webkit-background-clip: text; color: transparent; }
+
+    .mock-panel {
+      background: var(--navy); color: #fff; border-radius: 24px; padding: 24px;
+      border: 1px solid #1e293b; box-shadow: 0 24px 48px rgba(15,23,42,.25);
+    }
+    .mock-stat { background: rgba(30,41,59,.75); border-radius: 14px; padding: 14px; }
+
+    .auth-shell { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 860px) { .auth-shell { grid-template-columns: 1fr; } .auth-left { display: none !important; } }
+    .auth-left {
+      background: var(--navy); color: #fff; padding: 48px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .auth-right { display: flex; align-items: center; justify-content: center; padding: 28px; }
+    .auth-box { width: 100%; max-width: 420px; }
+
+    /* App Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 256px; background: var(--navy); color: #cbd5e1;
+      display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid #1e293b;
+      transition: transform .2s ease;
+    }
+    .sidebar-head { padding: 18px 20px; border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; color: #fff; }
+    .sidebar-nav { flex: 1; overflow-y: auto; padding: 14px 12px; }
+    .nav-group { margin-bottom: 16px; }
+    .nav-group-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #64748b; padding: 0 10px 6px; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 11px; border: none; background: transparent;
+      color: #cbd5e1; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+      margin-bottom: 2px; transition: background .15s, color .15s;
+    }
+    .nav-item:hover { background: var(--navy-hover); color: #fff; }
+    .nav-item.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; font-weight: 600; }
+
+    @media (min-width: 981px) {
+      #sb-open, #sb-close { display: none !important; }
+    }
+    @media (max-width: 980px) {
+      .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 50; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+    }
+    .sidebar-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,.55); z-index: 45; }
+
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .content { padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; flex: 1; }
+
+    /* Progress & Lists */
+    .progress-track { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 0; border-bottom: 1px solid var(--border);
+    }
+    .row-item:last-child { border-bottom: none; }
+
+    /* Calendar */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(92px, 1fr)); gap: 8px; }
+    .cal-cell {
+      min-height: 92px; border: 1px solid var(--border); border-radius: 12px;
+      padding: 7px; font-size: 11px; background: var(--surface); overflow: hidden;
+    }
+    .cal-pill { padding: 2px 5px; border-radius: 6px; font-size: 10px; font-weight: 600; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Chat */
+    .chat-box { height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+    .bubble { max-width: 78%; padding: 11px 15px; border-radius: 16px; font-size: 13px; line-height: 1.5; }
+    .bubble-bot { align-self: flex-start; background: var(--surface-2); color: var(--text); }
+    .bubble-user { align-self: flex-end; background: var(--primary); color: #fff; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,.55); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 70;
+      background: var(--navy); color: #fff; padding: 11px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,.25);
+    }
+
+    @media print {
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .content { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // SmartSpend AI — Standalone Double-Click Application
+    // All 20 Modules, 3 User Roles (User / Admin / AI Assistant), ML Logic,
+    // Interactive Charts, CSV/PDF Reports, & Persistent localStorage
+    // =========================================================================
+
+    const STORAGE_KEY = 'smartspend_standalone_v1';
+    const EXPENSE_CATEGORIES = ['Food', 'Travel', 'Shopping', 'Education', 'Entertainment', 'Bills', 'Healthcare', 'Other'];
+    const INCOME_CATEGORIES = ['Salary', 'Freelancing', 'Business', 'Part-time Work', 'Other Income'];
+    const CAT_COLORS = {
+      Food: '#7C3AED', Travel: '#2563EB', Shopping: '#EC4899', Education: '#0EA5E9',
+      Entertainment: '#F59E0B', Bills: '#10B981', Healthcare: '#EF4444', Other: '#64748B'
+    };
+    const CURRENCIES = { INR: '₹', USD: '$', EUR: '€' };
+
+    const uid = () => Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    const daysAgo = (d) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
+    const daysAhead = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function createDefaultData() {
+      const now = new Date();
+      return {
+        currentUserId: null,
+        publicView: 'landing', // landing | about | features | login | register | forgot
+        activePage: 'dashboard',
+        lang: 'en',
+        simCut: 1500,
+        simExtra: 2000,
+        emiExtra: 1000,
+        calYear: now.getFullYear(),
+        calMonth: now.getMonth(),
+        reportPeriod: 'monthly',
+        chatMessages: [
+          { sender: 'bot', text: 'Hi! I am your SmartSpend AI assistant. Ask me about your highest expenses, monthly summary, budgets, savings, or next month’s prediction.' }
+        ],
+        users: [
+          { id: 'u1', name: 'Ananya Sharma', email: 'ananya@smartspend.ai', password: 'Password123', role: 'user', currency: 'INR', theme: 'light', isActive: true, prefs: { budgetAlerts: true, billReminders: true, unusualSpending: true, aiInsights: true } },
+          { id: 'u2', name: 'SmartSpend Admin', email: 'admin@smartspend.ai', password: 'AdminPassword123', role: 'admin', currency: 'INR', theme: 'light', isActive: true, prefs: { budgetAlerts: true, billReminders: true, unusualSpending: true, aiInsights: true } }
+        ],
+        categories: [...EXPENSE_CATEGORIES],
+        incomes: [
+          { id: 'i1', userId: 'u1', title: 'Monthly Tech Salary', amount: 42000, category: 'Salary', date: daysAgo(9), description: 'Monthly salary credit' },
+          { id: 'i2', userId: 'u1', title: 'UI Design Freelance', amount: 8500, category: 'Freelancing', date: daysAgo(4), description: 'Landing page project' },
+          { id: 'i3', userId: 'u1', title: 'Monthly Tech Salary', amount: 42000, category: 'Salary', date: daysAgo(39), description: 'Previous month salary' },
+          { id: 'i4', userId: 'u1', title: 'Monthly Tech Salary', amount: 40000, category: 'Salary', date: daysAgo(69), description: 'Two months ago salary' }
+        ],
+        expenses: [
+          { id: 'e1', userId: 'u1', title: 'Organic Vegetables & Groceries', amount: 1450, category: 'Food', paymentType: 'UPI', date: daysAgo(1), description: 'Weekly groceries' },
+          { id: 'e2', userId: 'u1', title: 'Metro Smart Card Recharge', amount: 600, category: 'Travel', paymentType: 'UPI', date: daysAgo(2), description: 'Daily commute' },
+          { id: 'e3', userId: 'u1', title: 'College Reference Books', amount: 1850, category: 'Education', paymentType: 'Card', date: daysAgo(3), description: 'React & ML study guides' },
+          { id: 'e4', userId: 'u1', title: 'Electricity & Fiber Internet', amount: 2350, category: 'Bills', paymentType: 'NetBanking', date: daysAgo(5), description: 'Monthly utility bills' },
+          { id: 'e5', userId: 'u1', title: 'Weekend Movie & Dinner', amount: 1120, category: 'Entertainment', paymentType: 'Card', date: daysAgo(6), description: 'Outing with friends' },
+          { id: 'e6', userId: 'u1', title: 'Winter Jacket & Sneakers', amount: 5400, category: 'Shopping', paymentType: 'Card', date: daysAgo(7), description: 'Seasonal shopping' },
+          { id: 'e7', userId: 'u1', title: 'Pharmacy Health Checkup', amount: 950, category: 'Healthcare', paymentType: 'UPI', date: daysAgo(8), description: 'Vitamins and checkup' },
+          { id: 'e8', userId: 'u1', title: 'Last Month Groceries & Cafe', amount: 4200, category: 'Food', paymentType: 'UPI', date: daysAgo(34), description: 'Monthly food' },
+          { id: 'e9', userId: 'u1', title: 'Last Month Fuel & Cabs', amount: 2100, category: 'Travel', paymentType: 'UPI', date: daysAgo(37), description: 'Commute' },
+          { id: 'e10', userId: 'u1', title: 'Python Certification Course', amount: 2999, category: 'Education', paymentType: 'Card', date: daysAgo(41), description: 'Upskilling' },
+          { id: 'e11', userId: 'u1', title: 'Previous Month Groceries', amount: 3900, category: 'Food', paymentType: 'UPI', date: daysAgo(64), description: 'Monthly groceries' },
+          { id: 'e12', userId: 'u1', title: 'Previous Month Utilities', amount: 4800, category: 'Bills', paymentType: 'NetBanking', date: daysAgo(68), description: 'Utilities' }
+        ],
+        budgets: {
+          u1: {
+            totalBudget: 20000,
+            categories: { Food: 4500, Travel: 2500, Shopping: 4000, Education: 3500, Bills: 3500, Entertainment: 2000, Healthcare: 1500, Other: 1000 }
+          }
+        },
+        goals: [
+          { id: 'g1', userId: 'u1', title: 'New Laptop', targetAmount: 65000, savedAmount: 38000, targetDate: daysAhead(120) },
+          { id: 'g2', userId: 'u1', title: 'Emergency Cushion', targetAmount: 50000, savedAmount: 32500, targetDate: daysAhead(180) },
+          { id: 'g3', userId: 'u1', title: 'Certification & Books', targetAmount: 20000, savedAmount: 14000, targetDate: daysAhead(75) }
+        ],
+        bills: [
+          { id: 'b1', userId: 'u1', title: 'BESCOM Electricity Bill', amount: 1450, category: 'Electricity', dueDate: daysAhead(4), recurring: true, status: 'upcoming' },
+          { id: 'b2', userId: 'u1', title: 'ACT Fibernet Broadband', amount: 999, category: 'Internet', dueDate: daysAhead(8), recurring: true, status: 'upcoming' },
+          { id: 'b3', userId: 'u1', title: 'Jio Mobile Postpaid', amount: 599, category: 'Mobile Recharge', dueDate: daysAgo(2), recurring: true, status: 'paid' },
+          { id: 'b4', userId: 'u1', title: 'Spotify & Cloud Storage', amount: 329, category: 'Subscription', dueDate: daysAhead(12), recurring: true, status: 'upcoming' }
+        ],
+        splits: [
+          { id: 'sp1', userId: 'u1', title: 'Weekend Dinner with Friends', total: 2400, paidBy: 'You', members: [{ name: 'Rahul', share: 800, settled: false }, { name: 'Priya', share: 800, settled: true }], date: daysAgo(2) },
+          { id: 'sp2', userId: 'u1', title: 'Shared Wi-Fi & Groceries', total: 1800, paidBy: 'You', members: [{ name: 'Kiran', share: 900, settled: false }], date: daysAgo(6) }
+        ],
+        loans: [
+          { id: 'ln1', userId: 'u1', title: 'Education / Laptop EMI', principal: 48000, annualRate: 11.5, months: 18, paidMonths: 5 }
+        ],
+        notifications: [
+          { id: 'n1', userId: 'u1', type: 'budget', title: 'Shopping budget exceeded', message: 'Your Shopping spending (₹5,400) crossed your ₹4,000 category limit.', isRead: false, date: daysAgo(1) },
+          { id: 'n2', userId: 'u1', type: 'bill', title: 'Electricity bill due in 4 days', message: 'Reminder: BESCOM Electricity Bill (₹1,450) is scheduled soon.', isRead: false, date: daysAgo(1) },
+          { id: 'n3', userId: 'u1', type: 'anomaly', title: 'Unusual spend flagged', message: 'Winter Jacket & Sneakers (₹5,400) was higher than your typical purchase.', isRead: true, date: daysAgo(2) }
+        ],
+        feedback: [
+          { id: 'f1', userId: 'u1', userName: 'Ananya Sharma', subject: 'Love the AI expense categorization!', type: 'feedback', message: 'Auto-categorizing grocery and metro expenses saves me so much time.', status: 'resolved', adminReply: 'Thank you Ananya! Glad SmartSpend AI keeps tracking effortless.', date: daysAgo(5) }
+        ]
+      };
+    }
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : createDefaultData();
+        const def = createDefaultData();
+        return {
+          ...def,
+          ...parsed,
+          splits: parsed.splits || def.splits,
+          loans: parsed.loans || def.loans,
+          lang: parsed.lang || 'en',
+          simCut: parsed.simCut ?? 1500,
+          simExtra: parsed.simExtra ?? 2000,
+          emiExtra: parsed.emiExtra ?? 1000
+        };
+      } catch {
+        return createDefaultData();
+      }
+    })();
+
+    const I18N = {
+      en: {
+        dash: 'Financial Dashboard', income: 'Total Income', expenses: 'Total Expenses',
+        balance: 'Available Balance', savings: 'Total Savings', addInc: '+ Add Income',
+        logExp: '+ Log Expense', subtitle: 'Here is your calm, clear personal finance view.',
+        hello: { morning: 'Good Morning', afternoon: 'Good Afternoon', evening: 'Good Evening' }
+      },
+      te: {
+        dash: 'ఆర్థిక డాష్‌బోర్డ్', income: 'మొత్తం ఆదాయం', expenses: 'మొత్తం ఖర్చులు',
+        balance: 'మిగిలిన బ్యాలెన్స్', savings: 'మొత్తం పొదుపు', addInc: '+ ఆదాయం చేర్చు',
+        logExp: '+ ఖర్చు రాయు', subtitle: 'మీ ఆదాయం, ఖర్చులు మరియు పొదుపు స్పష్టమైన వివరాలు.',
+        hello: { morning: 'శుభోదయం', afternoon: 'శుభ మధ్యాహ్నం', evening: 'శుభ సాయంత్రం' }
+      },
+      hi: {
+        dash: 'वित्तीय डैशबोर्ड', income: 'कुल आय', expenses: 'कुल खर्च',
+        balance: 'उपलब्ध शेष', savings: 'कुल बचत', addInc: '+ आय जोड़ें',
+        logExp: '+ खर्च लिखें', subtitle: 'यहाँ आपकी आय, खर्च और बचत का स्पष्ट विवरण है।',
+        hello: { morning: 'सुप्रभात', afternoon: 'नमस्कार', evening: 'शुभ संध्या' }
+      }
+    };
+
+    function tLabel(key) {
+      return (I18N[state.lang] || I18N.en)[key] || I18N.en[key];
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function currentUser() {
+      return state.users.find(u => u.id === state.currentUserId) || null;
+    }
+
+    function money(val) {
+      const u = currentUser();
+      const code = u?.currency || 'INR';
+      const sym = CURRENCIES[code] || '₹';
+      const locale = code === 'INR' ? 'en-IN' : 'en-US';
+      return sym + Number(val || 0).toLocaleString(locale, { maximumFractionDigits: 0 });
+    }
+
+    function greeting() {
+      const h = new Date().getHours();
+      const dict = (I18N[state.lang] || I18N.en).hello;
+      return h < 12 ? dict.morning : h < 17 ? dict.afternoon : dict.evening;
+    }
+
+    // User-scoped getters
+    function userData() {
+      const u = currentUser();
+      if (!u) return null;
+      const uidMatch = (item) => item.userId === u.id;
+      const incomes = state.incomes.filter(uidMatch).sort((a, b) => b.date.localeCompare(a.date));
+      const expenses = state.expenses.filter(uidMatch).sort((a, b) => b.date.localeCompare(a.date));
+      const goals = state.goals.filter(uidMatch);
+      const bills = state.bills.filter(uidMatch).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      const splits = (state.splits || []).filter(uidMatch);
+      const loans = (state.loans || []).filter(uidMatch);
+      const notifications = state.notifications.filter(uidMatch);
+      const budget = state.budgets[u.id] || { totalBudget: 15000, categories: {} };
+      return { user: u, incomes, expenses, goals, bills, splits, loans, notifications, budget };
+    }
+
+    // AI / ML & Advanced Parsers
+    function parseNaturalTransaction(rawText) {
+      const text = (rawText || '').trim();
+      const amountMatch = text.match(/(?:₹|rs\.?|inr|\$|€)?\s*(\d+(?:[.,]\d{1,2})?)/i);
+      const amount = amountMatch ? Number(amountMatch[1].replace(',', '')) : 0;
+      const lower = text.toLowerCase();
+      const isIncome = /(received|earned|salary|credited|got paid|freelance|bonus|income)/i.test(lower);
+      let paymentType = 'UPI';
+      if (lower.includes('card') || lower.includes('credit') || lower.includes('debit')) paymentType = 'Card';
+      else if (lower.includes('cash')) paymentType = 'Cash';
+      else if (lower.includes('netbank') || lower.includes('bank transfer')) paymentType = 'NetBanking';
+
+      const cleanedTitle = text
+        .replace(/(?:spent|paid|bought|received|earned|rs\.?|inr|₹|\$|€|via\s+\w+)/gi, ' ')
+        .replace(/\d+(?:[.,]\d{1,2})?/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim() || (isIncome ? 'Quick Income' : 'Quick Expense');
+
+      const title = cleanedTitle.charAt(0).toUpperCase() + cleanedTitle.slice(1);
+      const cat = isIncome
+        ? (lower.includes('freelance') ? 'Freelancing' : lower.includes('salary') ? 'Salary' : 'Other Income')
+        : classifyExpenseText(text).category;
+
+      return { txType: isIncome ? 'income' : 'expense', title, amount, category: cat, paymentType };
+    }
+
+    function parseReceiptText(raw) {
+      const lines = (raw || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const merchant = lines[0] || 'Receipt Purchase';
+      const totalLine = lines.find(l => /(total|grand|amount|net\s*pay|payable)/i.test(l)) || raw;
+      const numMatches = [...(totalLine || '').matchAll(/(\d+(?:\.\d{1,2})?)/g)].map(m => Number(m[1]));
+      const amount = numMatches.length ? Math.max(...numMatches) : 0;
+      const dateMatch = raw.match(/(\d{4}-\d{2}-\d{2})|(\d{2}\/\d{2}\/\d{4})/);
+      let date = daysAgo(0);
+      if (dateMatch) {
+        if (dateMatch[1]) date = dateMatch[1];
+        else if (dateMatch[2]) {
+          const [dd, mm, yyyy] = dateMatch[2].split('/');
+          date = `${yyyy}-${mm}-${dd}`;
+        }
+      }
+      const cls = classifyExpenseText(raw);
+      return { title: merchant.slice(0, 60), amount, category: cls.category, date };
+    }
+
+    function calcEMI(principal, annualRate, months, extraMonthly = 0) {
+      const P = Number(principal || 0);
+      const r = Number(annualRate || 0) / 12 / 100;
+      const n = Math.max(1, Number(months || 1));
+      const baseEMI = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      let bal = P, totalIntBase = 0;
+      for (let i = 0; i < n && bal > 0; i++) {
+        const interest = bal * r;
+        totalIntBase += interest;
+        bal = Math.max(0, bal - (baseEMI - interest));
+      }
+      let bal2 = P, totalIntFast = 0, monthsFast = 0;
+      const pay = baseEMI + Number(extraMonthly || 0);
+      while (bal2 > 0.5 && monthsFast < 600) {
+        const interest = bal2 * r;
+        totalIntFast += interest;
+        const principalPart = Math.min(bal2, pay - interest);
+        if (principalPart <= 0) break;
+        bal2 -= principalPart;
+        monthsFast++;
+      }
+      return {
+        emi: Math.round(baseEMI),
+        totalInterest: Math.round(totalIntBase),
+        fastMonths: monthsFast,
+        fastInterest: Math.round(totalIntFast),
+        monthsSaved: Math.max(0, n - monthsFast),
+        interestSaved: Math.max(0, Math.round(totalIntBase - totalIntFast))
+      };
+    }
+
+    function computeHabits(data, analysis) {
+      const totalInc = data.incomes.reduce((s, i) => s + Number(i.amount), 0);
+      const totalExp = data.expenses.reduce((s, e) => s + Number(e.amount), 0);
+      const savRate = totalInc > 0 ? Math.round(((totalInc - totalExp) / totalInc) * 100) : 0;
+      const uniqueDays = new Set(data.expenses.map(e => e.date)).size;
+      const budgetOk = data.budget.totalBudget > 0 && analysis.totalSpent <= data.budget.totalBudget;
+      return [
+        { icon: '🔥', title: `${uniqueDays}-Day Tracker`, desc: 'Logged expenses across distinct days', unlocked: uniqueDays >= 5 },
+        { icon: '🛡️', title: 'Budget Keeper', desc: 'Monthly spend within total budget', unlocked: budgetOk },
+        { icon: '💎', title: '20%+ Super Saver', desc: `Retaining ${savRate}% of total income`, unlocked: savRate >= 20 },
+        { icon: '🎯', title: 'Goal Builder', desc: 'At least 1 savings goal above 50%', unlocked: data.goals.some(g => g.savedAmount >= g.targetAmount * 0.5) }
+      ];
+    }
+
+    // AI / ML Helpers
+    function classifyExpenseText(text) {
+      const t = (text || '').toLowerCase();
+      const rules = {
+        Food: ['vegetable', 'fruit', 'grocery', 'groceries', 'lunch', 'dinner', 'coffee', 'tea', 'milk', 'food', 'restaurant', 'cafe', 'snack', 'biryani', 'pizza'],
+        Travel: ['bus', 'metro', 'train', 'cab', 'uber', 'ola', 'auto', 'petrol', 'fuel', 'flight', 'ticket', 'toll', 'parking'],
+        Shopping: ['shirt', 'jeans', 'shoe', 'dress', 'gift', 'amazon', 'flipkart', 'mall', 'bag', 'watch', 'earphone', 'charger', 'jacket', 'sneaker'],
+        Education: ['book', 'college', 'course', 'tuition', 'exam', 'stationery', 'pen', 'notebook', 'study', 'workshop'],
+        Entertainment: ['movie', 'cinema', 'netflix', 'spotify', 'ott', 'game', 'concert', 'park', 'show'],
+        Bills: ['electricity', 'internet', 'wifi', 'broadband', 'mobile', 'recharge', 'gas', 'water', 'rent', 'bill', 'dth'],
+        Healthcare: ['medicine', 'pharmacy', 'doctor', 'clinic', 'hospital', 'checkup', 'dental', 'scan', 'health', 'tablet', 'vitamin']
+      };
+      for (const [cat, kws] of Object.entries(rules)) {
+        if (kws.some(k => t.includes(k))) return { category: cat, confidence: 0.87 };
+      }
+      return { category: 'Other', confidence: 0.52 };
+    }
+
+    function runAnalysis(data) {
+      const now = new Date();
+      const curYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const prevYM = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+
+      const curExp = data.expenses.filter(e => e.date.startsWith(curYM));
+      const prevExp = data.expenses.filter(e => e.date.startsWith(prevYM));
+      const active = curExp.length ? curExp : data.expenses;
+
+      const totalSpent = active.reduce((s, e) => s + Number(e.amount), 0);
+      const prevTotal = prevExp.reduce((s, e) => s + Number(e.amount), 0);
+      const momPct = prevTotal > 0 ? Number((((totalSpent - prevTotal) / prevTotal) * 100).toFixed(1)) : 0;
+
+      const byCat = {};
+      active.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
+      const breakdown = Object.entries(byCat)
+        .map(([category, amount]) => ({
+          category,
+          amount: Math.round(amount),
+          share: totalSpent > 0 ? Number(((amount / totalSpent) * 100).toFixed(1)) : 0
+        }))
+        .sort((a, b) => b.amount - a.amount);
+
+      const avg = active.length ? totalSpent / active.length : 0;
+      const anomalies = active
+        .filter(e => Number(e.amount) > avg * 2.1)
+        .map(e => ({ ...e, reason: `About ${(Number(e.amount) / Math.max(avg, 1)).toFixed(1)}x higher than your typical ${money(avg)} expense.` }));
+
+      const suggestions = [];
+      if (breakdown[0]) {
+        suggestions.push(`${breakdown[0].category} is your top spending area (${breakdown[0].share}% of this period). Reviewing small extras here can quickly free up savings.`);
+      }
+      for (const [cat, limit] of Object.entries(data.budget.categories || {})) {
+        const spent = byCat[cat] || 0;
+        if (limit > 0 && spent >= limit * 0.85) {
+          suggestions.push(`Heads up: your ${cat} spending reached ${Math.round((spent / limit) * 100)}% of your ${money(limit)} budget.`);
+        }
+      }
+      const totalInc = data.incomes.reduce((s, i) => s + Number(i.amount), 0);
+      const totalAllExp = data.expenses.reduce((s, e) => s + Number(e.amount), 0);
+      if (totalInc > 0) {
+        const rate = Math.round(((totalInc - totalAllExp) / totalInc) * 100);
+        if (rate >= 20) suggestions.push(`You're retaining roughly ${rate}% of your logged income — a strong cushion for your savings goals!`);
+      }
+      if (!suggestions.length) suggestions.push('Your expenses look steady and balanced. Keep logging daily entries for sharper insights.');
+
+      // Monthly predictions
+      const monthlyMap = {};
+      data.expenses.forEach(e => {
+        const ym = e.date.slice(0, 7);
+        monthlyMap[ym] = (monthlyMap[ym] || 0) + Number(e.amount);
+      });
+      const monthlyTotals = Object.entries(monthlyMap).sort(([a], [b]) => a.localeCompare(b)).map(([label, total]) => ({ label, total }));
+      let predictedAmount = 0;
+      let trend = 'stable';
+      if (monthlyTotals.length) {
+        const vals = monthlyTotals.map(m => m.total);
+        const last = vals[vals.length - 1];
+        const mAvg = vals.reduce((s, v) => s + v, 0) / vals.length;
+        const slope = vals.length > 1 ? (last - vals[0]) / (vals.length - 1) : 0;
+        predictedAmount = Math.max(0, Math.round(mAvg * 0.4 + (last + slope * 0.6) * 0.6));
+        trend = predictedAmount > last * 1.04 ? 'increasing' : predictedAmount < last * 0.96 ? 'decreasing' : 'stable';
+      }
+
+      return { highest: breakdown[0] || null, totalSpent, prevTotal, momPct, breakdown, byCat, anomalies, suggestions, monthlyTotals, predictedAmount, trend };
+    }
+
+    function answerChat(question, data, analysis) {
+      const q = question.toLowerCase();
+      const totalInc = data.incomes.reduce((s, i) => s + Number(i.amount), 0);
+      const totalExp = data.expenses.reduce((s, e) => s + Number(e.amount), 0);
+      const totalSav = data.goals.reduce((s, g) => s + Number(g.savedAmount), 0);
+
+      if (q.includes('highest') || q.includes('most') || q.includes('top')) {
+        return analysis.highest
+          ? `Your highest spending category is ${analysis.highest.category} at ${money(analysis.highest.amount)} (${analysis.highest.share}% of your spending).`
+          : 'You have not logged any expenses yet.';
+      }
+      if (q.includes('predict') || q.includes('next month') || q.includes('future')) {
+        return `Based on your historical spending trend, next month's estimated spend is around ${money(analysis.predictedAmount)}. Remember, this is an educational estimate and not guaranteed.`;
+      }
+      if (q.includes('budget')) {
+        const pct = data.budget.totalBudget > 0 ? Math.round((analysis.totalSpent / data.budget.totalBudget) * 100) : 0;
+        return `Your monthly budget is ${money(data.budget.totalBudget)}, and you have used ${money(analysis.totalSpent)} (${pct}%).`;
+      }
+      if (q.includes('save') || q.includes('goal')) {
+        return `You have saved ${money(totalSav)} across ${data.goals.length} goal(s), with an available net balance of ${money(totalInc - totalExp)}.`;
+      }
+      return `Snapshot: Income ${money(totalInc)}, Expenses ${money(totalExp)}, Balance ${money(totalInc - totalExp)}, Savings ${money(totalSav)}. Top category: ${analysis.highest?.category || 'N/A'}.`;
+    }
+
+    // SVG Chart Helpers (Works 100% offline!)
+    function renderDonutSVG(breakdown) {
+      if (!breakdown.length) return '<div style="padding:48px;text-align:center;color:var(--muted);font-size:13px;">Add expenses to see chart</div>';
+      const total = breakdown.reduce((s, b) => s + b.amount, 0) || 1;
+      let acc = 0;
+      const r = 68, cx = 90, cy = 90, C = 2 * Math.PI * r;
+      const circles = breakdown.map(item => {
+        const frac = item.amount / total;
+        const dash = `${frac * C} ${C}`;
+        const offset = -acc * C;
+        acc += frac;
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${CAT_COLORS[item.category] || '#7C3AED'}" stroke-width="24" stroke-dasharray="${dash}" stroke-dashoffset="${offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+      }).join('');
+      const legend = breakdown.slice(0, 6).map(item => `
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+          <span style="display:flex;align-items:center;gap:7px;">
+            <span style="width:10px;height:10px;border-radius:99px;background:${CAT_COLORS[item.category] || '#7C3AED'};display:inline-block;"></span>
+            ${esc(item.category)}
+          </span>
+          <strong>${money(item.amount)} (${item.share}%)</strong>
+        </div>`).join('');
+      return `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:24px;">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            ${circles}
+            <text x="90" y="86" text-anchor="middle" fill="var(--muted)" font-size="11">Total</text>
+            <text x="90" y="104" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">${esc(money(total))}</text>
+          </svg>
+          <div style="flex:1;min-width:170px;">${legend}</div>
+        </div>`;
+    }
+
+    function renderBarSVG(items, color = '#7C3AED') {
+      if (!items.length) return '<div style="padding:48px;text-align:center;color:var(--muted);font-size:13px;">No data yet</div>';
+      const max = Math.max(...items.map(i => i.value), 1);
+      return items.map(i => {
+        const pct = Math.round((i.value / max) * 100);
+        return `
+          <div style="margin-bottom:11px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span>${esc(i.label)}</span><strong>${esc(i.display || money(i.value))}</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${i.color || color};"></div></div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderForecastSVG(monthlyTotals, predicted) {
+      const pts = [...monthlyTotals, { label: 'Next (Est.)', total: predicted }];
+      if (!pts.length) return '<div style="padding:48px;text-align:center;color:var(--muted);">Log expenses to see forecast</div>';
+      const w = 580, h = 210, pad = 34;
+      const max = Math.max(...pts.map(p => p.total), 100) * 1.15;
+      const coords = pts.map((p, idx) => {
+        const x = pts.length === 1 ? w / 2 : pad + (idx / (pts.length - 1)) * (w - pad * 2);
+        const y = h - pad - (p.total / max) * (h - pad * 2);
+        return { ...p, x, y };
+      });
+      const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+      const dots = coords.map((c, idx) => `
+        <circle cx="${c.x}" cy="${c.y}" r="${idx === coords.length - 1 ? 6 : 4.5}" fill="${idx === coords.length - 1 ? '#7C3AED' : '#2563EB'}" />
+        <text x="${c.x}" y="${c.y - 11}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">${esc(money(c.total))}</text>
+        <text x="${c.x}" y="${h - 8}" text-anchor="middle" fill="var(--muted)" font-size="10">${esc(c.label)}</text>
+      `).join('');
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;overflow:visible;">
+        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="var(--border)" />
+        <polyline fill="none" stroke="#2563EB" stroke-width="3" points="${poly}" />
+        ${dots}
+      </svg>`;
+    }
+
+    // =========================================================================
+    // Render Engine
+    // =========================================================================
+    function render() {
+      const u = currentUser();
+      document.documentElement.classList.toggle('dark', u?.theme === 'dark');
+      const root = document.getElementById('app');
+
+      if (!u) {
+        root.innerHTML = renderPublicOrAuth();
+        bindPublicEvents();
+        return;
+      }
+
+      const data = userData();
+      const analysis = runAnalysis(data);
+      root.innerHTML = renderAppShell(data, analysis);
+      bindAppEvents(data, analysis);
+    }
+
+    function renderPublicOrAuth() {
+      const v = state.publicView;
+      const nav = `
+        <header class="pub-nav">
+          <div class="pub-wrap pub-nav-inner">
+            <div class="brand" data-pub="landing"><div class="brand-icon">💳</div><span>SmartSpend <span style="color:var(--primary)">AI</span></span></div>
+            <div style="display:flex;gap:18px;font-size:13px;font-weight:600;">
+              <a href="#" data-pub="landing" style="color:inherit;text-decoration:none;">Home</a>
+              <a href="#" data-pub="features" style="color:inherit;text-decoration:none;">Features</a>
+              <a href="#" data-pub="about" style="color:inherit;text-decoration:none;">About</a>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary" data-pub="login">Sign In</button>
+              <button class="btn btn-primary" data-pub="register">Get Started</button>
+            </div>
+          </div>
+        </header>`;
+
+      if (v === 'login') {
+        return `
+          <div class="auth-shell">
+            <div class="auth-left">
+              <div class="brand" style="color:#fff;" data-pub="landing"><div class="brand-icon">💳</div><span>SmartSpend <span style="color:#a78bfa">AI</span></span></div>
+              <div style="max-width:420px;">
+                <span class="badge badge-violet" style="color:#c4b5fd;background:rgba(139,92,246,.2);">✨ Welcome back</span>
+                <h2 style="font-size:32px;line-height:1.2;margin:16px 0;">Small daily check-ins build lasting financial peace of mind.</h2>
+                <p style="color:#94a3b8;font-size:14px;">Track your daily expenses, monitor monthly budgets, predict next month’s spend, and chat with your personal finance AI.</p>
+              </div>
+              <p style="font-size:12px;color:#64748b;">Runs 100% locally in your browser — private & ready on double-click.</p>
+            </div>
+            <div class="auth-right">
+              <div class="auth-box card" style="padding:30px;">
+                <h1 style="margin:0;font-size:24px;">Sign in to SmartSpend AI</h1>
+                <p style="color:var(--muted);font-size:13px;margin:6px 0 20px;">Use your account or jump right in with Instant Demo.</p>
+                <form id="login-form" class="grid" style="gap:14px;">
+                  <div><label class="label">Email</label><input id="login-email" class="input" type="email" required value="ananya@smartspend.ai" /></div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;"><label class="label">Password</label><a href="#" data-pub="forgot" style="font-size:12px;color:var(--primary);font-weight:600;text-decoration:none;">Forgot password?</a></div>
+                    <input id="login-pwd" class="input" type="password" required value="Password123" />
+                  </div>
+                  <button class="btn btn-primary" type="submit" style="width:100%;">Sign In</button>
+                </form>
+                <div style="border-top:1px solid var(--border);margin:20px 0 14px;padding-top:14px;">
+                  <p style="text-align:center;font-size:12px;color:var(--muted);margin:0 0 10px;">One-Click Instant Access</p>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <button id="demo-user-btn" class="btn btn-secondary">👤 Demo User</button>
+                    <button id="demo-admin-btn" class="btn btn-secondary">🛡️ Demo Admin</button>
+                  </div>
+                </div>
+                <p style="text-align:center;font-size:12px;color:var(--muted);margin:14px 0 0;">
+                  New here? <a href="#" data-pub="register" style="color:var(--primary);font-weight:600;">Create free account</a>
+                </p>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (v === 'register') {
+        return `${nav}
+          <div style="max-width:440px;margin:48px auto;padding:0 16px;">
+            <div class="card" style="padding:28px;">
+              <h1 style="margin:0;font-size:22px;">Create your free account</h1>
+              <p style="font-size:13px;color:var(--muted);margin:6px 0 18px;">Start managing income, expenses, budgets & AI insights.</p>
+              <form id="reg-form" class="grid" style="gap:13px;">
+                <div><label class="label">Full Name</label><input id="reg-name" class="input" required placeholder="Ananya Sharma" /></div>
+                <div><label class="label">Email Address</label><input id="reg-email" class="input" type="email" required placeholder="you@example.com" /></div>
+                <div><label class="label">Password</label><input id="reg-pwd" class="input" type="password" minlength="6" required placeholder="At least 6 characters" /></div>
+                <div>
+                  <label class="label">Preferred Currency</label>
+                  <select id="reg-cur" class="input"><option value="INR">Indian Rupee (₹ INR)</option><option value="USD">US Dollar ($ USD)</option><option value="EUR">Euro (€ EUR)</option></select>
+                </div>
+                <button class="btn btn-primary" type="submit">Create Account</button>
+              </form>
+              <p style="text-align:center;font-size:12px;color:var(--muted);margin:16px 0 0;">
+                Already registered? <a href="#" data-pub="login" style="color:var(--primary);font-weight:600;">Sign in</a>
+              </p>
+            </div>
+          </div>`;
+      }
+
+      if (v === 'forgot') {
+        return `${nav}
+          <div style="max-width:440px;margin:56px auto;padding:0 16px;">
+            <div class="card" style="padding:28px;">
+              <h1 style="margin:0;font-size:22px;">Reset your password</h1>
+              <p style="font-size:13px;color:var(--muted);margin:6px 0 18px;">Enter your registered email and choose a new password.</p>
+              <form id="forgot-form" class="grid" style="gap:13px;">
+                <div><label class="label">Email Address</label><input id="fp-email" class="input" type="email" required placeholder="ananya@smartspend.ai" /></div>
+                <div><label class="label">New Password</label><input id="fp-pwd" class="input" type="password" minlength="6" required placeholder="At least 6 characters" /></div>
+                <button class="btn btn-primary" type="submit">Update Password</button>
+              </form>
+              <p style="text-align:center;font-size:12px;margin:16px 0 0;"><a href="#" data-pub="login" style="color:var(--primary);font-weight:600;">Back to Sign In</a></p>
+            </div>
+          </div>`;
+      }
+
+      if (v === 'about') {
+        return `${nav}
+          <div class="pub-wrap" style="padding:52px 22px;max-width:860px;">
+            <span class="badge badge-violet">About SmartSpend AI</span>
+            <h1 style="font-size:34px;margin:14px 0;">Built to make everyday money habits clear and stress-free.</h1>
+            <p style="color:var(--muted);font-size:16px;">SmartSpend AI combines personal expense tracking with practical machine learning concepts — auto-categorization, monthly forecasting, anomaly alerts, and a private financial assistant.</p>
+            <div class="grid grid-3" style="margin-top:28px;">
+              <div class="card"><strong>Human-First Tone</strong><p style="font-size:13px;color:var(--muted);">Gentle nudges and honest educational guidance without overwhelming jargon.</p></div>
+              <div class="card"><strong>Zero Bank Credentials</strong><p style="font-size:13px;color:var(--muted);">No bank passwords or card PINs required — you stay in full control.</p></div>
+              <div class="card"><strong>Instant Export</strong><p style="font-size:13px;color:var(--muted);">Export your transactions as CSV, JSON, or printable PDF reports anytime.</p></div>
+            </div>
+          </div>`;
+      }
+
+      if (v === 'features') {
+        const list = ['JWT / Role-Based Access', 'Interactive Dashboard & Charts', 'Income & Expense Management', 'AI Auto-Categorization', 'Monthly Budget Progress Bars', 'Unusual Spending Anomaly Alerts', 'Next-Month ML Forecasting', 'Personal AI Finance Chatbot', 'Savings Goals & Milestones', 'Bill & Subscription Reminders', 'Financial Calendar Grid', 'CSV & Printable PDF Reports', 'Notifications Center', 'Admin User & Category Panel'];
+        return `${nav}
+          <div class="pub-wrap" style="padding:52px 22px;">
+            <h1 style="font-size:32px;margin:0 0 8px;">All Features Included</h1>
+            <p style="color:var(--muted);margin:0 0 24px;">Everything works cleanly right inside your browser.</p>
+            <div class="grid grid-3">
+              ${list.map((f, i) => `<div class="card" style="display:flex;align-items:center;gap:12px;"><span class="badge badge-violet">${i + 1}</span><strong>${f}</strong></div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // Landing
+      return `${nav}
+        <section class="pub-wrap hero">
+          <div>
+            <span class="badge badge-violet">✨ Intelligent Personal Finance & Expense Manager</span>
+            <h1>Feel calm and clear about <span class="grad-text">every rupee you spend.</span></h1>
+            <p style="color:var(--muted);font-size:16px;max-width:520px;">
+              Manage daily expenses, income, monthly budgets, bill reminders, and savings goals in one friendly dashboard — with built-in AI insights and next-month forecasting.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;">
+              <button class="btn btn-primary" id="hero-demo-btn" style="padding:13px 22px;font-size:14px;">🚀 Launch Live Website (Demo)</button>
+              <button class="btn btn-secondary" data-pub="login" style="padding:13px 22px;font-size:14px;">Sign In / Register</button>
+            </div>
+          </div>
+          <div class="mock-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:14px;">
+              <div><strong>Good Morning! 👋</strong><div style="font-size:12px;color:#94a3b8;">Personal Finance Overview</div></div>
+              <span class="badge badge-emerald">On Track</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;">
+              <div class="mock-stat"><div style="font-size:11px;color:#94a3b8;">Total Income</div><div style="font-size:20px;font-weight:700;color:#34d399;">₹25,000</div></div>
+              <div class="mock-stat"><div style="font-size:11px;color:#94a3b8;">Expenses</div><div style="font-size:20px;font-weight:700;color:#fb7185;">₹10,000</div></div>
+              <div class="mock-stat"><div style="font-size:11px;color:#94a3b8;">Balance</div><div style="font-size:20px;font-weight:700;">₹15,000</div></div>
+              <div class="mock-stat"><div style="font-size:11px;color:#94a3b8;">Savings</div><div style="font-size:20px;font-weight:700;color:#c4b5fd;">₹5,000</div></div>
+            </div>
+            <div class="mock-stat" style="margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Monthly Budget</span><span style="color:#c4b5fd;">₹10,000 / ₹15,000 (67%)</span></div>
+              <div class="progress-track" style="margin-top:8px;background:#334155;"><div class="progress-fill" style="width:67%;background:linear-gradient(90deg,#8b5cf6,#3b82f6);"></div></div>
+            </div>
+            <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">Illustrative sample preview — click Launch Live Website to explore real interactive data.</p>
+          </div>
+        </section>`;
+    }
+
+    function renderAppShell(data, analysis) {
+      const u = data.user;
+      const unread = data.notifications.filter(n => !n.isRead).length;
+      const navGroups = [
+        {
+          title: 'Overview',
+          items: [
+            ['dashboard', '📊', 'Dashboard'],
+            ['income', '💰', 'Income'],
+            ['expenses', '🧾', 'Expenses'],
+            ['budgets', '🎯', 'Budgets'],
+            ['transactions', '📜', 'Transactions']
+          ]
+        },
+        {
+          title: 'SmartSpend AI',
+          items: [
+            ['analyzer', '✨', 'AI Analyzer'],
+            ['chat', '🤖', 'AI Assistant'],
+            ['predictions', '📈', 'Predictions'],
+            ['simulator', '⚡', 'What-If Simulator']
+          ]
+        },
+        {
+          title: 'Planning & Reports',
+          items: [
+            ['savings', '🏦', 'Savings Goals'],
+            ['bills', '⏰', 'Bills & Subscriptions'],
+            ['splits', '🤝', 'Split Expenses'],
+            ['emi', '💳', 'Loans & EMI'],
+            ['calendar', '📅', 'Financial Calendar'],
+            ['reports', '📑', 'Reports & Export']
+          ]
+        },
+        {
+          title: 'Account',
+          items: [
+            ['notifications', '🔔', `Notifications${unread ? ` (${unread})` : ''}`],
+            ['profile', '👤', 'Profile'],
+            ['settings', '⚙️', 'Settings & Privacy'],
+            ['support', '💬', 'Help & Support']
+          ]
+        }
+      ];
+      if (u.role === 'admin') {
+        navGroups.push({ title: 'Administration', items: [['admin', '🛡️', 'Admin Panel']] });
+      }
+
+      const sidebarHtml = navGroups.map(g => `
+        <div class="nav-group">
+          <div class="nav-group-title">${g.title}</div>
+          ${g.items.map(([id, icon, label]) => `
+            <button class="nav-item ${state.activePage === id ? 'active' : ''}" data-page="${id}">
+              <span>${icon}</span><span>${esc(label)}</span>
+            </button>`).join('')}
+        </div>`).join('');
+
+      return `
+        <div class="app-shell">
+          <div id="sb-backdrop" class="sidebar-backdrop hidden"></div>
+          <aside id="sidebar" class="sidebar">
+            <div class="sidebar-head">
+              <div class="brand" style="color:#fff;"><div class="brand-icon">💳</div><span>SmartSpend <span style="color:#a78bfa;">AI</span></span></div>
+              <button id="sb-close" class="btn btn-sm btn-secondary hidden-desktop" style="background:#1e293b;color:#fff;border-color:#334155;">✕</button>
+            </div>
+            <nav class="sidebar-nav">${sidebarHtml}</nav>
+            <div style="padding:14px;border-top:1px solid #1e293b;font-size:11px;color:#94a3b8;">
+              <strong style="color:#e2e8f0;display:block;">Educational Guide</strong>
+              AI estimates & health metrics help you plan calmly — not financial advice.
+            </div>
+          </aside>
+
+          <div class="main-col">
+            <header class="topbar">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <button id="sb-open" class="btn btn-secondary btn-sm">☰</button>
+                <div>
+                  <div style="font-size:15px;font-weight:700;">${greeting()}, ${esc(u.name.split(' ')[0])} 👋</div>
+                  <div style="font-size:11px;color:var(--muted);">${esc(tLabel('subtitle'))}</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <select id="lang-select" class="input" style="width:auto;padding:6px 10px;font-size:12px;" title="Language">
+                  <option value="en" ${state.lang === 'en' ? 'selected' : ''}>🌐 EN</option>
+                  <option value="te" ${state.lang === 'te' ? 'selected' : ''}>🌐 తెలుగు</option>
+                  <option value="hi" ${state.lang === 'hi' ? 'selected' : ''}>🌐 हिन्दी</option>
+                </select>
+                <button id="theme-toggle" class="btn btn-secondary btn-sm" title="Toggle Light/Dark">${u.theme === 'dark' ? '☀️' : '🌙'}</button>
+                <button class="btn btn-secondary btn-sm" data-page="notifications">🔔 ${unread ? `<span class="badge badge-rose">${unread}</span>` : ''}</button>
+                <button class="btn btn-secondary btn-sm" data-page="profile">👤 ${esc(u.name.split(' ')[0])}</button>
+                <button id="logout-btn" class="btn btn-danger btn-sm">Sign Out</button>
+              </div>
+            </header>
+            <main class="content">${renderPage(data, analysis)}</main>
+          </div>
+        </div>`;
+    }
+
+    function renderPage(data, analysis) {
+      const p = state.activePage;
+      const totalInc = data.incomes.reduce((s, i) => s + Number(i.amount), 0);
+      const totalExp = data.expenses.reduce((s, e) => s + Number(e.amount), 0);
+      const totalSav = data.goals.reduce((s, g) => s + Number(g.savedAmount), 0);
+      const budgetPct = data.budget.totalBudget > 0 ? Math.min(100, Math.round((analysis.totalSpent / data.budget.totalBudget) * 100)) : 0;
+
+      if (p === 'dashboard') {
+        const savRate = totalInc > 0 ? Math.max(0, Math.round(((totalInc - totalExp) / totalInc) * 100)) : 0;
+        const health = Math.min(98, Math.max(35, Math.round(savRate * 1.1 + (budgetPct <= 85 ? 35 : 15))));
+        const habits = computeHabits(data, analysis);
+        const recent = [
+          ...data.incomes.map(i => ({ ...i, txType: 'income' })),
+          ...data.expenses.map(e => ({ ...e, txType: 'expense' }))
+        ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7);
+
+        return `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+            <div><h1 style="margin:0;font-size:22px;">${esc(tLabel('dash'))}</h1><p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Overview of income, expenses, budgets, habits & AI insights.</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" data-page="income">${esc(tLabel('addInc'))}</button>
+              <button class="btn btn-primary" data-page="expenses">${esc(tLabel('logExp'))}</button>
+            </div>
+          </div>
+
+          <!-- Natural Language & Voice Quick-Add -->
+          <form id="nlp-form" class="card" style="margin-bottom:18px;padding:14px 18px;background:linear-gradient(135deg,rgba(124,58,237,.06),rgba(37,99,235,.06));">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <span class="badge badge-violet">🎙️ Smart Quick-Add</span>
+              <input id="nlp-input" class="input" style="flex:1;min-width:220px;" placeholder='Try: "Spent 350 on lunch via UPI" or "Received 5000 freelance"' required />
+              <button type="button" id="voice-btn" class="btn btn-secondary btn-sm" title="Speak entry">🎤 Speak</button>
+              <button type="submit" class="btn btn-primary btn-sm">✨ Auto-Log</button>
+            </div>
+          </form>
+
+          <div class="grid grid-4" style="margin-bottom:18px;">
+            <div class="card"><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">${esc(tLabel('income'))}</div><div style="font-size:24px;font-weight:800;color:var(--emerald);margin-top:6px;">${money(totalInc)}</div></div>
+            <div class="card"><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">${esc(tLabel('expenses'))}</div><div style="font-size:24px;font-weight:800;color:var(--rose);margin-top:6px;">${money(totalExp)}</div></div>
+            <div class="card"><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">${esc(tLabel('balance'))}</div><div style="font-size:24px;font-weight:800;margin-top:6px;">${money(totalInc - totalExp)}</div></div>
+            <div class="card"><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">${esc(tLabel('savings'))}</div><div style="font-size:24px;font-weight:800;color:var(--primary);margin-top:6px;">${money(totalSav)}</div></div>
+          </div>
+
+          <div class="grid grid-3" style="margin-bottom:18px;">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;"><strong>Monthly Budget</strong><a href="#" data-page="budgets" style="font-size:12px;color:var(--primary);font-weight:600;text-decoration:none;">Manage</a></div>
+              <div style="font-size:22px;font-weight:800;margin:10px 0 4px;">${money(analysis.totalSpent)} <span style="font-size:12px;font-weight:500;color:var(--muted);">of ${money(data.budget.totalBudget)}</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${budgetPct}%;background:${budgetPct >= 95 ? 'var(--rose)' : budgetPct >= 80 ? 'var(--amber)' : 'var(--primary)'};"></div></div>
+              <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">${budgetPct}% used this month.</p>
+            </div>
+            <div class="card" style="background:linear-gradient(135deg,rgba(124,58,237,.06),rgba(37,99,235,.06));">
+              <div style="display:flex;justify-content:space-between;"><strong>🧠 SmartSpend AI Insight</strong><a href="#" data-page="analyzer" style="font-size:12px;color:var(--primary);font-weight:600;text-decoration:none;">Details</a></div>
+              <p style="font-size:13px;margin:10px 0;">${esc(analysis.suggestions[0])}</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" data-page="chat">🤖 Ask AI</button>
+                <button class="btn btn-secondary btn-sm" data-page="simulator">⚡ What-If Simulator</button>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;"><strong>❤️ Financial Health</strong><span class="badge badge-emerald">${health}/100</span></div>
+              <p style="font-size:13px;margin:10px 0 6px;">Net retention margin: <strong>${savRate}%</strong> • ${data.bills.filter(b => b.status !== 'paid').length} upcoming bill(s).</p>
+              <p style="font-size:11px;color:var(--muted);margin:0;">Educational overview — not a credit score.</p>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="margin:0;font-size:15px;">🏆 Habits & Financial Milestones</h3>
+              <span class="badge badge-violet">${habits.filter(h => h.unlocked).length} / ${habits.length} Unlocked</span>
+            </div>
+            <div class="grid grid-4">
+              ${habits.map(h => `
+                <div style="border:1px solid var(--border);border-radius:14px;padding:12px;opacity:${h.unlocked ? '1' : '.5'};background:${h.unlocked ? 'rgba(16,185,129,.06)' : 'transparent'};">
+                  <div style="font-size:20px;">${h.icon}</div>
+                  <div style="font-size:13px;font-weight:700;margin-top:4px;">${esc(h.title)}</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(h.desc)}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-2" style="margin-bottom:18px;">
+            <div class="card"><h3 style="margin:0 0 14px;font-size:15px;">Spending by Category</h3>${renderDonutSVG(analysis.breakdown)}</div>
+            <div class="card"><h3 style="margin:0 0 14px;font-size:15px;">Income vs Expenses</h3>${renderBarSVG([
+              { label: 'Total Income', value: totalInc, color: '#10B981' },
+              { label: 'Total Expenses', value: totalExp, color: '#7C3AED' },
+              { label: 'Savings Goals', value: totalSav, color: '#2563EB' }
+            ])}</div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="margin:0;font-size:15px;">Recent Activity</h3>
+              <button class="btn btn-secondary btn-sm" data-page="transactions">View All</button>
+            </div>
+            ${recent.map(tx => `
+              <div class="row-item">
+                <div><strong>${esc(tx.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(tx.category)} • ${esc(tx.date)}</div></div>
+                <strong style="color:${tx.txType === 'income' ? 'var(--emerald)' : 'var(--text)'};">${tx.txType === 'income' ? '+' : '-'}${money(tx.amount)}</strong>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      if (p === 'income') {
+        return `
+          <h1 style="margin:0 0 16px;font-size:22px;">Income Management</h1>
+          <div class="split-1-2">
+            <form id="income-form" class="card grid" style="gap:12px;height:fit-content;">
+              <h3 style="margin:0;font-size:16px;">Add Income</h3>
+              <div><label class="label">Source Title</label><input id="inc-title" class="input" required placeholder="e.g. Monthly Salary" /></div>
+              <div><label class="label">Amount</label><input id="inc-amt" class="input" type="number" min="1" required placeholder="25000" /></div>
+              <div><label class="label">Category</label><select id="inc-cat" class="input">${INCOME_CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select></div>
+              <div><label class="label">Date</label><input id="inc-date" class="input" type="date" required value="${daysAgo(0)}" /></div>
+              <div><label class="label">Notes</label><input id="inc-desc" class="input" placeholder="Optional note" /></div>
+              <button class="btn btn-primary" type="submit">+ Add Income</button>
+            </form>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+                <input id="inc-search" class="input" style="max-width:260px;" placeholder="Search income..." />
+                <strong style="color:var(--emerald);">Total: ${money(totalInc)}</strong>
+              </div>
+              <div id="inc-list">
+                ${data.incomes.map(i => `
+                  <div class="row-item inc-row" data-search="${esc((i.title + ' ' + i.category).toLowerCase())}">
+                    <div><strong>${esc(i.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(i.category)} • ${esc(i.date)}</div></div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <strong style="color:var(--emerald);">+${money(i.amount)}</strong>
+                      <button class="btn btn-danger btn-sm del-inc" data-id="${i.id}">Delete</button>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (p === 'expenses') {
+        return `
+          <h1 style="margin:0 0 16px;font-size:22px;">Expense Management & Receipt Scanner</h1>
+          <div class="split-1-2">
+            <div class="grid" style="gap:16px;height:fit-content;">
+              <form id="expense-form" class="card grid" style="gap:12px;">
+                <h3 style="margin:0;font-size:16px;">Record Expense</h3>
+                <div>
+                  <div style="display:flex;justify-content:space-between;"><label class="label">Title / Description</label><button type="button" id="ai-cat-btn" style="background:none;border:none;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer;">✨ AI Auto-Categorize</button></div>
+                  <input id="exp-title" class="input" required placeholder="e.g. Bought fresh vegetables" />
+                  <div id="ai-cat-hint" style="font-size:11px;color:var(--primary);margin-top:4px;"></div>
+                </div>
+                <div><label class="label">Amount</label><input id="exp-amt" class="input" type="number" min="1" required placeholder="450" /></div>
+                <div><label class="label">Category</label><select id="exp-cat" class="input">${state.categories.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div><label class="label">Payment Type</label><select id="exp-pay" class="input"><option>UPI</option><option>Card</option><option>Cash</option><option>NetBanking</option></select></div>
+                  <div><label class="label">Date</label><input id="exp-date" class="input" type="date" required value="${daysAgo(0)}" /></div>
+                </div>
+                <button class="btn btn-primary" type="submit">+ Add Expense</button>
+              </form>
+
+              <div class="card grid" style="gap:10px;">
+                <h3 style="margin:0;font-size:15px;">📸 Smart Receipt Extractor</h3>
+                <p style="margin:0;font-size:12px;color:var(--muted);">Paste receipt text or try a sample bill to auto-fill your expense.</p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm sample-rcp" data-sample="FreshMart Supermarket\nOrganic Tomatoes & Milk\nTotal Payable: 685.00">🛒 Grocery</button>
+                  <button type="button" class="btn btn-secondary btn-sm sample-rcp" data-sample="Bean & Brew Cafe\nCold Coffee & Sandwich\nGrand Total: 420">☕ Cafe</button>
+                  <button type="button" class="btn btn-secondary btn-sm sample-rcp" data-sample="Apollo Pharmacy\nFever Tablets & Vitamins\nNet Pay: 540">💊 Pharmacy</button>
+                </div>
+                <textarea id="rcp-text" class="input" rows="3" placeholder="Paste receipt text here..."></textarea>
+                <button type="button" id="parse-rcp-btn" class="btn btn-secondary btn-sm">✨ Extract & Auto-Fill Form</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+                <input id="exp-search" class="input" style="max-width:260px;" placeholder="Search expenses..." />
+                <strong style="color:var(--rose);">Total: ${money(totalExp)}</strong>
+              </div>
+              <div id="exp-list">
+                ${data.expenses.map(e => `
+                  <div class="row-item exp-row" data-search="${esc((e.title + ' ' + e.category).toLowerCase())}">
+                    <div><strong>${esc(e.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(e.category)} • ${esc(e.paymentType || 'UPI')} • ${esc(e.date)}</div></div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <strong>-${money(e.amount)}</strong>
+                      <button class="btn btn-danger btn-sm del-exp" data-id="${e.id}">Delete</button>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (p === 'budgets') {
+        return `
+          <h1 style="margin:0 0 16px;font-size:22px;">Monthly Budget Planner</h1>
+          <div class="card" style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div><div style="font-size:12px;color:var(--muted);">Overall Usage</div><div style="font-size:24px;font-weight:800;">${money(analysis.totalSpent)} <span style="font-size:13px;font-weight:500;color:var(--muted);">of ${money(data.budget.totalBudget)}</span></div></div>
+              <span class="badge ${budgetPct >= 100 ? 'badge-rose' : budgetPct >= 80 ? 'badge-amber' : 'badge-emerald'}">${budgetPct}% used</span>
+            </div>
+            <div class="progress-track" style="margin-top:12px;"><div class="progress-fill" style="width:${budgetPct}%;background:${budgetPct >= 100 ? 'var(--rose)' : budgetPct >= 80 ? 'var(--amber)' : 'var(--primary)'};"></div></div>
+          </div>
+          <form id="budget-form" class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+              <div style="max-width:240px;width:100%;"><label class="label">Total Monthly Budget</label><input id="bud-total" class="input" type="number" min="0" value="${data.budget.totalBudget}" /></div>
+              <button class="btn btn-primary" type="submit">💾 Save Budget Plan</button>
+            </div>
+            <div class="grid grid-2">
+              ${state.categories.map(cat => {
+                const limit = data.budget.categories[cat] || 0;
+                const spent = analysis.byCat[cat] || 0;
+                const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+                return `
+                  <div style="border:1px solid var(--border);border-radius:14px;padding:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      <strong>${esc(cat)}</strong>
+                      <input class="input bud-cat-input" data-cat="${esc(cat)}" type="number" min="0" value="${limit}" style="width:110px;padding:6px 10px;text-align:right;" />
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;">
+                      <span>Spent: ${money(spent)}</span><span>${limit > 0 ? pct + '%' : 'No limit'}</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--rose)' : pct >= 80 ? 'var(--amber)' : 'var(--primary-2)'};"></div></div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </form>`;
+      }
+
+      if (p === 'transactions') {
+        const all = [
+          ...data.incomes.map(i => ({ ...i, txType: 'income' })),
+          ...data.expenses.map(e => ({ ...e, txType: 'expense' }))
+        ].sort((a, b) => b.date.localeCompare(a.date));
+        return `
+          <h1 style="margin:0 0 16px;font-size:22px;">Transaction History</h1>
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <input id="tx-search" class="input" style="max-width:260px;" placeholder="Search title, category, amount..." />
+              <select id="tx-type" class="input" style="max-width:160px;"><option value="all">All Types</option><option value="income">Income</option><option value="expense">Expense</option></select>
+            </div>
+            <div id="tx-list">
+              ${all.map(t => `
+                <div class="row-item tx-row" data-type="${t.txType}" data-search="${esc((t.title + ' ' + t.category + ' ' + t.amount).toLowerCase())}">
+                  <div><strong>${esc(t.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(t.txType.toUpperCase())} • ${esc(t.category)} • ${esc(t.date)}</div></div>
+                  <strong style="color:${t.txType === 'income' ? 'var(--emerald)' : 'var(--text)'};">${t.txType === 'income' ? '+' : '-'}${money(t.amount)}</strong>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (p === 'analyzer') {
+        return `
+          <h1 style="margin:0 0 16px;font-size:22px;">AI Expense Analyzer & Saving Tips</h1>
+          <div class="grid grid-3" style="margin-bottom:18px;">
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">HIGHEST CATEGORY</div><div style="font-size:24px;font-weight:800;color:var(--primary);margin-top:6px;">${esc(analysis.highest?.category || 'N/A')}</div><div style="font-size:12px;color:var(--muted);">${analysis.highest ? `${money(analysis.highest.amount)} (${analysis.highest.share}%)` : ''}</div></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">CURRENT PERIOD SPEND</div><div style="font-size:24px;font-weight:800;margin-top:6px;">${money(analysis.totalSpent)}</div><div style="font-size:12px;color:var(--muted);">Previous month: ${money(analysis.prevTotal)}</div></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">MONTH-OVER-MONTH</div><div style="font-size:24px;font-weight:800;margin-top:6px;">${analysis.momPct}%</div><div style="font-size:12px;color:var(--muted);">Change vs last month</div></div>
+          </div>
+          <div class="grid grid-2" style="margin-bottom:18px;">
+            <div class="card"><h3 style="margin:0 0 14px;font-size:15px;">Category Breakdown</h3>${renderBarSVG(analysis.breakdown.map(b => ({ label: `${b.category} (${b.share}%)`, value: b.amount, color: CAT_COLORS[b.category] })))}</div>
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;">💡 Personalized Saving Suggestions</h3>
+              ${analysis.suggestions.map(s => `<div style="padding:12px;border-radius:12px;background:rgba(124,58,237,.08);margin-bottom:10px;font-size:13px;">${esc(s)}</div>`).join('')}
+              <p style="font-size:11px;color:var(--muted);margin:0;">Educational recommendations based on your logged history.</p>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;">🚨 Unusual Spending Alerts</h3>
+              ${analysis.anomalies.length ? analysis.anomalies.map(a => `
+                <div style="padding:12px;border-radius:12px;background:rgba(239,68,68,.08);margin-bottom:8px;">
+                  <div style="display:flex;justify-content:space-between;"><strong>${esc(a.title)}</strong><strong style="color:var(--rose);">${money(a.amount)}</strong></div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(a.category)} • ${esc(a.date)} — ${esc(a.reason)}</div>
+                </div>`).join('') : '<p style="font-size:13px;color:var(--muted);">No unusual spikes detected.</p>'}
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 10px;font-size:15px;">🧠 Test AI Expense Categorizer</h3>
+              <div style="display:flex;gap:8px;">
+                <input id="test-cat-input" class="input" value="Bought metro train ticket" />
+                <button id="test-cat-btn" class="btn btn-primary">Classify</button>
+              </div>
+              <div id="test-cat-out" style="margin-top:12px;font-size:13px;"></div>
+            </div>
+          </div>`;
+      }
+
+      if (p === 'chat') {
+        const prompts = ['What are my highest expenses?', 'How much did I spend this month?', 'How are my budgets doing?', 'Predict next month expenses'];
+        return `
+          <div style="max-width:860px;margin:0 auto;">
+            <h1 style="margin:0 0 6px;font-size:22px;">AI Finance Assistant</h1>
+            <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">Answers are generated strictly from your own account data.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+              ${prompts.map(q => `<button class="btn btn-secondary btn-sm quick-q" data-q="${esc(q)}">✨ ${esc(q)}</button>`).join('')}
+            </div>
+            <div class="card" style="padding:0;overflow:hidden;">
+              <div id="chat-log" class="chat-box">
+                ${state.chatMessages.map(m => `<div class="bubble ${m.sender === 'user' ? 'bubble-user' : 'bubble-bot'}">${esc(m.text)}</div>`).join('')}
+              </div>
+              <form id="chat-form" style="display:flex;gap:10px;padding:14px;border-top:1px solid var(--border);">
+                <input id="chat-input" class="input" placeholder="Ask about your expenses, budget, or savings..." required />
+                <button class="btn btn-primary" type="submit">Send</button>
+              </form>
+            </div>
+          </div>`;
+      }
+
+      if (p === 'predictions') {
+        return `
+          <h1 style="margin:0 0 16px;font-size:22px;">ML Expense Predictions</h1>
+          <div class="grid grid-3" style="margin-bottom:18px;">
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">NEXT MONTH ESTIMATE</div><div style="font-size:28px;font-weight:800;color:var(--primary);margin-top:6px;">${money(analysis.predictedAmount)}</div><div style="font-size:12px;color:var(--muted);">Trend: ${analysis.trend}</div></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">EXPECTED RANGE</div><div style="font-size:20px;font-weight:800;margin-top:8px;">${money(analysis.predictedAmount * 0.9)} – ${money(analysis.predictedAmount * 1.1)}</div><div style="font-size:12px;color:var(--muted);">±10% planning band</div></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">MONTHS ANALYZED</div><div style="font-size:28px;font-weight:800;margin-top:6px;">${analysis.monthlyTotals.length}</div><div style="font-size:12px;color:var(--muted);">Historical months</div></div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 14px;font-size:15px;">Historical Spend & Next-Month Forecast</h3>
+            ${renderForecastSVG(analysis.monthlyTotals, analysis.predictedAmount)}
+            <div style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(245,158,11,.12);font-size:12px;color:var(--text);">
+              ℹ️ Estimated from your historical monthly expenses — meant as a helpful planning guide, not a guarantee.
+            </div>
+          </div>`;
+      }
+
+      if (p === 'savings') {
+        return `
+          <h1 style="margin:0 0 16px;font-size:22px;">Savings Goals</h1>
+          <div class="split-1-2">
+            <form id="goal-form" class="card grid" style="gap:12px;height:fit-content;">
+              <h3 style="margin:0;font-size:16px;">Create Savings Goal</h3>
+              <div><label class="label">Goal Name</label><input id="g-title" class="input" required placeholder="e.g. Emergency Fund" /></div>
+              <div><label class="label">Target Amount</label><input id="g-target" class="input" type="number" min="1" required placeholder="50000" /></div>
+              <div><label class="label">Saved So Far</label><input id="g-saved" class="input" type="number" min="0" value="0" /></div>
+              <div><label class="label">Target Date</label><input id="g-date" class="input" type="date" required value="${daysAhead(90)}" /></div>
+              <button class="btn btn-primary" type="submit">+ Add Goal</button>
+            </form>
+            <div class="grid grid-2">
+              ${data.goals.map(g => {
+                const pct = Math.min(100, Math.round((g.savedAmount / Math.max(g.targetAmount, 1)) * 100));
+                return `
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;"><strong>🎯 ${esc(g.title)}</strong><button class="btn btn-danger btn-sm del-goal" data-id="${g.id}">✕</button></div>
+                    <div style="font-size:12px;color:var(--muted);margin:4px 0 12px;">Target Date: ${esc(g.targetDate)}</div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Saved: ${money(g.savedAmount)}</span><strong>${pct}%</strong></div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--emerald));"></div></div>
+                    <div style="font-size:12px;color:var(--muted);margin:8px 0 12px;">Remaining: ${money(Math.max(0, g.targetAmount - g.savedAmount))} of ${money(g.targetAmount)}</div>
+                    <div style="display:flex;gap:8px;">
+                      <button class="btn btn-secondary btn-sm add-goal-amt" data-id="${g.id}" data-amt="1000">+${money(1000)}</button>
+                      <button class="btn btn-primary btn-sm add-goal-amt" data-id="${g.id}" data-amt="5000">+${money(5000)}</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (p === 'simulator') {
+        const cut = Number(state.simCut || 0);
+        const extra = Number(state.simExtra || 0);
+        const monthlyGain = cut + extra;
+        const baseMonthlyNet = Math.max(0, (totalInc - totalExp) / Math.max(analysis.monthlyTotals.length, 1));
+        const proj6 = Math.round((baseMonthlyNet + monthlyGain) * 6);
+        const proj12 = Math.round((baseMonthlyNet + monthlyGain) * 12);
+        return `
+          <h1 style="margin:0 0 6px;font-size:22px;">⚡ "What-If" Savings & Goal Simulator</h1>
+          <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Drag the sliders to see how small monthly habit changes accelerate your savings goals.</p>
+          <div class="grid grid-2" style="margin-bottom:18px;">
+            <div class="card grid" style="gap:16px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                  <strong>Trim Non-Essential Spending / month</strong>
+                  <span id="sim-cut-val" class="badge badge-violet">${money(cut)}</span>
+                </div>
+                <input id="sim-cut" type="range" min="0" max="15000" step="250" value="${cut}" style="width:100%;" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                  <strong>Extra Monthly Savings Contribution</strong>
+                  <span id="sim-extra-val" class="badge badge-emerald">${money(extra)}</span>
+                </div>
+                <input id="sim-extra" type="range" min="0" max="20000" step="500" value="${extra}" style="width:100%;" />
+              </div>
+              <div style="padding:14px;border-radius:14px;background:rgba(124,58,237,.08);font-size:13px;">
+                Combined boost: <strong>+${money(monthlyGain)} / month</strong> (+${money(monthlyGain * 12)} / year)
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">6-MONTH PROJECTED SAVINGS</div><div style="font-size:28px;font-weight:800;color:var(--primary);margin-top:8px;">${money(proj6)}</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">Includes +${money(monthlyGain * 6)} extra boost</div></div>
+              <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">12-MONTH PROJECTED SAVINGS</div><div style="font-size:28px;font-weight:800;color:var(--emerald);margin-top:8px;">${money(proj12)}</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">Includes +${money(monthlyGain * 12)} extra boost</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 12px;font-size:15px;">Goal Acceleration Preview</h3>
+            ${data.goals.map(g => {
+              const rem = Math.max(0, g.targetAmount - g.savedAmount);
+              const baseRate = Math.max(1000, Math.round(baseMonthlyNet * 0.4));
+              const mBase = rem === 0 ? 0 : Math.ceil(rem / baseRate);
+              const mSim = rem === 0 ? 0 : Math.ceil(rem / (baseRate + monthlyGain));
+              const savedMonths = Math.max(0, mBase - mSim);
+              return `
+                <div class="row-item">
+                  <div><strong>🎯 ${esc(g.title)}</strong><div style="font-size:12px;color:var(--muted);">Remaining: ${money(rem)}</div></div>
+                  <div style="text-align:right;font-size:12px;">
+                    <div>Current pace: ~${mBase} mo → With What-If: <strong style="color:var(--emerald);">~${mSim} mo</strong></div>
+                    ${savedMonths > 0 ? `<span class="badge badge-emerald">${savedMonths} month(s) faster!</span>` : ''}
+                  </div>
+                </div>`;
+            }).join('') || '<p style="font-size:13px;color:var(--muted);">Add a savings goal to simulate completion time.</p>'}
+          </div>`;
+      }
+
+      if (p === 'bills') {
+        const monthlySubTotal = data.bills.reduce((s, b) => s + Number(b.amount || 0), 0);
+        return `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+            <h1 style="margin:0;font-size:22px;">Bills & Subscription Tracker</h1>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge badge-amber">Monthly: ${money(monthlySubTotal)} • Yearly: ${money(monthlySubTotal * 12)}</span>
+              <button id="log-paid-bills" class="btn btn-secondary btn-sm">🔁 Log Paid Bills as Expenses</button>
+            </div>
+          </div>
+          <div class="split-1-2">
+            <form id="bill-form" class="card grid" style="gap:12px;height:fit-content;">
+              <h3 style="margin:0;font-size:16px;">Add Bill / Subscription</h3>
+              <div><label class="label">Title</label><input id="b-title" class="input" required placeholder="e.g. Home Fiber Internet" /></div>
+              <div><label class="label">Amount</label><input id="b-amt" class="input" type="number" min="0" required placeholder="999" /></div>
+              <div><label class="label">Category</label><select id="b-cat" class="input"><option>Electricity</option><option>Internet</option><option>Mobile Recharge</option><option>Subscription</option><option>Rent</option><option>Other</option></select></div>
+              <div><label class="label">Due Date</label><input id="b-date" class="input" type="date" required value="${daysAhead(5)}" /></div>
+              <button class="btn btn-primary" type="submit">+ Save Reminder</button>
+            </form>
+            <div class="card">
+              ${data.bills.map(b => `
+                <div class="row-item">
+                  <div><strong>${esc(b.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(b.category)} • Due ${esc(b.dueDate)}</div></div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <strong>${money(b.amount)}</strong>
+                    <button class="btn btn-sm ${b.status === 'paid' ? 'btn-secondary' : 'btn-primary'} toggle-bill" data-id="${b.id}">${b.status === 'paid' ? 'Paid ✓' : 'Mark Paid'}</button>
+                    <button class="btn btn-danger btn-sm del-bill" data-id="${b.id}">✕</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (p === 'splits') {
+        const owedToYou = data.splits.reduce((sum, sp) => sum + sp.members.filter(m => !m.settled).reduce((s, m) => s + Number(m.share), 0), 0);
+        return `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+            <div><h1 style="margin:0;font-size:22px;">🤝 Split & Shared Expenses</h1><p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Split group dinners, trips, or roommate bills and track settlements.</p></div>
+            <span class="badge badge-emerald" style="font-size:13px;padding:8px 14px;">Pending Owed to You: ${money(owedToYou)}</span>
+          </div>
+          <div class="split-1-2">
+            <form id="split-form" class="card grid" style="gap:12px;height:fit-content;">
+              <h3 style="margin:0;font-size:16px;">New Split Expense</h3>
+              <div><label class="label">Group Event / Bill</label><input id="sp-title" class="input" required placeholder="e.g. Goa Trip Dinner" /></div>
+              <div><label class="label">Total Bill Amount</label><input id="sp-total" class="input" type="number" min="1" required placeholder="2400" /></div>
+              <div><label class="label">Split With (comma-separated)</label><input id="sp-members" class="input" required placeholder="Rahul, Priya" /></div>
+              <button class="btn btn-primary" type="submit">+ Split Equally (Including You)</button>
+            </form>
+            <div class="grid" style="gap:14px;">
+              ${data.splits.map(sp => `
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div><strong>${esc(sp.title)}</strong><div style="font-size:12px;color:var(--muted);">Total ${money(sp.total)} • Paid by ${esc(sp.paidBy)} • ${esc(sp.date)}</div></div>
+                    <button class="btn btn-danger btn-sm del-split" data-id="${sp.id}">Delete</button>
+                  </div>
+                  <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+                    ${sp.members.map((m, idx) => `
+                      <button class="btn btn-sm ${m.settled ? 'btn-secondary' : 'btn-primary'} toggle-split-member" data-sp="${sp.id}" data-idx="${idx}">
+                        ${esc(m.name)}: ${money(m.share)} ${m.settled ? '✓ Settled' : '• Mark Settled'}
+                      </button>`).join('')}
+                  </div>
+                </div>`).join('') || '<div class="card" style="color:var(--muted);">No shared expenses yet.</div>'}
+            </div>
+          </div>`;
+      }
+
+      if (p === 'emi') {
+        const extraEmi = Number(state.emiExtra || 0);
+        return `
+          <h1 style="margin:0 0 6px;font-size:22px;">💳 Loans & EMI Payoff Planner</h1>
+          <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Calculate monthly EMIs and see how small extra payments cut interest & tenure.</p>
+          <div class="split-1-2">
+            <form id="loan-form" class="card grid" style="gap:12px;height:fit-content;">
+              <h3 style="margin:0;font-size:16px;">Add Loan / EMI</h3>
+              <div><label class="label">Loan Name</label><input id="ln-title" class="input" required placeholder="e.g. Bike Loan" /></div>
+              <div><label class="label">Principal Amount</label><input id="ln-prin" class="input" type="number" min="100" required placeholder="50000" /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div><label class="label">Interest % (Annual)</label><input id="ln-rate" class="input" type="number" step="0.1" min="0" required value="10.5" /></div>
+                <div><label class="label">Tenure (Months)</label><input id="ln-months" class="input" type="number" min="1" required value="24" /></div>
+              </div>
+              <button class="btn btn-primary" type="submit">+ Add Loan</button>
+            </form>
+            <div class="grid" style="gap:14px;">
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                  <strong>Simulate Extra Monthly Prepayment</strong>
+                  <span id="emi-extra-val" class="badge badge-emerald">+${money(extraEmi)} / mo</span>
+                </div>
+                <input id="emi-extra-slider" type="range" min="0" max="10000" step="250" value="${extraEmi}" style="width:100%;" />
+              </div>
+              ${data.loans.map(ln => {
+                const res = calcEMI(ln.principal, ln.annualRate, ln.months, extraEmi);
+                return `
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <div><strong>${esc(ln.title)}</strong><div style="font-size:12px;color:var(--muted);">Principal ${money(ln.principal)} • ${ln.annualRate}% p.a. • ${ln.months} months</div></div>
+                      <button class="btn btn-danger btn-sm del-loan" data-id="${ln.id}">✕</button>
+                    </div>
+                    <div class="grid grid-3" style="margin-top:12px;">
+                      <div style="background:var(--surface-2);padding:10px;border-radius:10px;"><div style="font-size:11px;color:var(--muted);">Monthly EMI</div><strong>${money(res.emi)}</strong></div>
+                      <div style="background:var(--surface-2);padding:10px;border-radius:10px;"><div style="font-size:11px;color:var(--muted);">Total Interest</div><strong>${money(res.totalInterest)}</strong></div>
+                      <div style="background:rgba(16,185,129,.12);padding:10px;border-radius:10px;"><div style="font-size:11px;color:#059669;">With +${money(extraEmi)}/mo</div><strong>Saves ${res.monthsSaved} mo & ${money(res.interestSaved)}</strong></div>
+                    </div>
+                  </div>`;
+              }).join('') || '<div class="card" style="color:var(--muted);">No loans tracked yet.</div>'}
+            </div>
+          </div>`;
+      }
+
+      if (p === 'calendar') {
+        const y = state.calYear, m = state.calMonth;
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const ym = `${y}-${String(m + 1).padStart(2, '0')}`;
+        const events = {};
+        const pushEv = (date, cls, text) => {
+          if (!date.startsWith(ym)) return;
+          const d = Number(date.slice(8, 10));
+          events[d] = events[d] || [];
+          events[d].push({ cls, text });
+        };
+        data.incomes.forEach(i => pushEv(i.date, 'badge-emerald', '+' + money(i.amount)));
+        data.expenses.forEach(e => pushEv(e.date, 'badge-rose', '-' + money(e.amount)));
+        data.bills.forEach(b => pushEv(b.dueDate, 'badge-amber', 'Bill: ' + b.title));
+        const monthLabel = new Date(y, m, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h1 style="margin:0;font-size:22px;">Financial Calendar</h1>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button id="cal-prev" class="btn btn-secondary btn-sm">◀</button>
+              <strong style="min-width:140px;text-align:center;">${esc(monthLabel)}</strong>
+              <button id="cal-next" class="btn btn-secondary btn-sm">▶</button>
+            </div>
+          </div>
+          <div class="card" style="overflow-x:auto;">
+            <div class="cal-grid" style="margin-bottom:8px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="cal-grid">
+              ${Array.from({ length: firstDay }, () => '<div class="cal-cell" style="opacity:.35;"></div>').join('')}
+              ${Array.from({ length: daysInMonth }, (_, idx) => {
+                const d = idx + 1;
+                const evs = events[d] || [];
+                return `<div class="cal-cell"><strong>${d}</strong>${evs.slice(0, 3).map(ev => `<div class="cal-pill ${ev.cls}">${esc(ev.text)}</div>`).join('')}</div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (p === 'reports') {
+        const days = { daily: 1, weekly: 7, monthly: 30, yearly: 365 }[state.reportPeriod] || 30;
+        const cut = daysAgo(days);
+        const fInc = data.incomes.filter(i => i.date >= cut);
+        const fExp = data.expenses.filter(e => e.date >= cut);
+        const sumI = fInc.reduce((s, i) => s + Number(i.amount), 0);
+        const sumE = fExp.reduce((s, e) => s + Number(e.amount), 0);
+        const byC = {};
+        fExp.forEach(e => { byC[e.category] = (byC[e.category] || 0) + Number(e.amount); });
+        return `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+            <h1 style="margin:0;font-size:22px;">Reports & Export</h1>
+            <div class="no-print" style="display:flex;gap:8px;">
+              <button id="export-csv" class="btn btn-secondary">📊 Export CSV</button>
+              <button id="export-pdf" class="btn btn-primary">📄 Print / Save PDF</button>
+            </div>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px;margin-bottom:16px;">
+            ${['daily', 'weekly', 'monthly', 'yearly'].map(per => `<button class="btn btn-sm ${state.reportPeriod === per ? 'btn-primary' : 'btn-secondary'} rep-period" data-p="${per}" style="text-transform:capitalize;">${per}</button>`).join('')}
+          </div>
+          <div class="grid grid-3" style="margin-bottom:18px;">
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">PERIOD INCOME</div><div style="font-size:24px;font-weight:800;color:var(--emerald);margin-top:6px;">${money(sumI)}</div></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">PERIOD EXPENSES</div><div style="font-size:24px;font-weight:800;color:var(--rose);margin-top:6px;">${money(sumE)}</div></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">NET CASHFLOW</div><div style="font-size:24px;font-weight:800;margin-top:6px;">${money(sumI - sumE)}</div></div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 14px;font-size:15px;">Category Expenses (${state.reportPeriod})</h3>
+            ${renderBarSVG(Object.entries(byC).map(([label, value]) => ({ label, value, color: CAT_COLORS[label] })))}
+          </div>`;
+      }
+
+      if (p === 'notifications') {
+        return `
+          <div style="max-width:760px;margin:0 auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <h1 style="margin:0;font-size:22px;">Notifications</h1>
+              <button id="mark-all-read" class="btn btn-secondary btn-sm">✓ Mark All Read</button>
+            </div>
+            <div class="card">
+              ${data.notifications.length ? data.notifications.map(n => `
+                <div class="row-item" style="opacity:${n.isRead ? '.65' : '1'};">
+                  <div><strong>${esc(n.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(n.message)}</div><div style="font-size:11px;color:var(--muted);margin-top:3px;">${esc(n.type.toUpperCase())} • ${esc(n.date)}</div></div>
+                  ${!n.isRead ? `<button class="btn btn-secondary btn-sm mark-read" data-id="${n.id}">Mark read</button>` : '<span class="badge badge-emerald">Read</span>'}
+                </div>`).join('') : '<p style="color:var(--muted);">No notifications.</p>'}
+            </div>
+          </div>`;
+      }
+
+      if (p === 'profile') {
+        const u = data.user;
+        return `
+          <div style="max-width:620px;margin:0 auto;">
+            <h1 style="margin:0 0 16px;font-size:22px;">Profile Management</h1>
+            <form id="profile-form" class="card grid" style="gap:14px;">
+              <div><label class="label">Full Name</label><input id="prof-name" class="input" required value="${esc(u.name)}" /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div><label class="label">Currency</label><select id="prof-cur" class="input">${['INR', 'USD', 'EUR'].map(c => `<option ${u.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+                <div><label class="label">Theme</label><select id="prof-theme" class="input"><option value="light" ${u.theme === 'light' ? 'selected' : ''}>Light Clean</option><option value="dark" ${u.theme === 'dark' ? 'selected' : ''}>Dark Mode</option></select></div>
+              </div>
+              <button class="btn btn-primary" type="submit">💾 Save Profile</button>
+            </form>
+          </div>`;
+      }
+
+      if (p === 'settings') {
+        return `
+          <div style="max-width:700px;margin:0 auto;" class="grid">
+            <h1 style="margin:0;font-size:22px;">Settings & Privacy</h1>
+            <form id="pwd-form" class="card grid" style="gap:12px;">
+              <h3 style="margin:0;font-size:15px;">Change Password</h3>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <input id="cur-pwd" class="input" type="password" required placeholder="Current password" />
+                <input id="new-pwd" class="input" type="password" minlength="6" required placeholder="New password" />
+              </div>
+              <button class="btn btn-primary" type="submit" style="width:fit-content;">Update Password</button>
+            </form>
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;">Data & Privacy Controls</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button id="export-json" class="btn btn-secondary">⬇️ Download My Data (JSON)</button>
+                <button id="reset-demo" class="btn btn-danger">🔄 Reset All Demo Data</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (p === 'support') {
+        return `
+          <h1 style="margin:0 0 16px;font-size:22px;">Help Center & Feedback</h1>
+          <div class="grid grid-2">
+            <form id="fb-form" class="card grid" style="gap:12px;height:fit-content;">
+              <h3 style="margin:0;font-size:15px;">Contact Support / Submit Feedback</h3>
+              <input id="fb-sub" class="input" required placeholder="Subject" />
+              <select id="fb-type" class="input"><option value="feedback">General Feedback</option><option value="bug">Report Issue</option><option value="support">Account Support</option></select>
+              <textarea id="fb-msg" class="input" rows="4" required placeholder="How can we help?"></textarea>
+              <button class="btn btn-primary" type="submit">Send Request</button>
+            </form>
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;">Recent Tickets</h3>
+              ${state.feedback.filter(f => f.userId === data.user.id).map(f => `
+                <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;font-size:12px;">
+                  <div style="display:flex;justify-content:space-between;"><strong>${esc(f.subject)}</strong><span class="badge badge-violet">${esc(f.status)}</span></div>
+                  <p style="margin:6px 0;color:var(--muted);">${esc(f.message)}</p>
+                  ${f.adminReply ? `<div style="background:rgba(16,185,129,.12);padding:8px;border-radius:8px;color:#059669;">Reply: ${esc(f.adminReply)}</div>` : ''}
+                </div>`).join('') || '<p style="font-size:13px;color:var(--muted);">No tickets yet.</p>'}
+            </div>
+          </div>`;
+      }
+
+      if (p === 'admin' && data.user.role === 'admin') {
+        const vol = state.expenses.reduce((s, e) => s + Number(e.amount), 0);
+        return `
+          <h1 style="margin:0 0 16px;font-size:22px;">Admin Control Panel</h1>
+          <div class="grid grid-4" style="margin-bottom:18px;">
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">USERS</div><div style="font-size:24px;font-weight:800;margin-top:6px;">${state.users.length}</div></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">ACTIVE ACCOUNTS</div><div style="font-size:24px;font-weight:800;color:var(--emerald);margin-top:6px;">${state.users.filter(u => u.isActive).length}</div></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">TRANSACTIONS</div><div style="font-size:24px;font-weight:800;margin-top:6px;">${state.expenses.length + state.incomes.length}</div></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;">EXPENSE VOLUME</div><div style="font-size:24px;font-weight:800;color:var(--primary);margin-top:6px;">${money(vol)}</div></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;">User Management</h3>
+              ${state.users.map(u => `
+                <div class="row-item">
+                  <div><strong>${esc(u.name)}</strong><div style="font-size:12px;color:var(--muted);">${esc(u.email)} • ${esc(u.role)}</div></div>
+                  <button class="btn btn-sm ${u.isActive ? 'btn-secondary' : 'btn-danger'} toggle-user" data-id="${u.id}">${u.isActive ? 'Active' : 'Disabled'}</button>
+                </div>`).join('')}
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;">Support Queue</h3>
+              ${state.feedback.map(f => `
+                <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;font-size:12px;">
+                  <div style="display:flex;justify-content:space-between;"><strong>${esc(f.subject)}</strong><span class="badge badge-violet">${esc(f.status)}</span></div>
+                  <p style="margin:5px 0;color:var(--muted);">${esc(f.userName)} — ${esc(f.message)}</p>
+                  ${f.status !== 'resolved' ? `<button class="btn btn-primary btn-sm resolve-fb" data-id="${f.id}">Mark Resolved</button>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      return '<div class="card">Page not found.</div>';
+    }
+
+    // =========================================================================
+    // Event Binding
+    // =========================================================================
+    function bindPublicEvents() {
+      document.querySelectorAll('[data-pub]').forEach(el => {
+        el.onclick = (e) => {
+          e.preventDefault();
+          state.publicView = el.dataset.pub;
+          saveState();
+          render();
+        };
+      });
+
+      const heroDemo = document.getElementById('hero-demo-btn');
+      if (heroDemo) heroDemo.onclick = () => { state.currentUserId = 'u1'; state.activePage = 'dashboard'; saveState(); render(); showToast('Welcome to SmartSpend AI!'); };
+
+      const demoU = document.getElementById('demo-user-btn');
+      if (demoU) demoU.onclick = () => { state.currentUserId = 'u1'; state.activePage = 'dashboard'; saveState(); render(); showToast('Signed in as Demo User!'); };
+
+      const demoA = document.getElementById('demo-admin-btn');
+      if (demoA) demoA.onclick = () => { state.currentUserId = 'u2'; state.activePage = 'admin'; saveState(); render(); showToast('Signed in as Demo Admin!'); };
+
+      const loginForm = document.getElementById('login-form');
+      if (loginForm) {
+        loginForm.onsubmit = (e) => {
+          e.preventDefault();
+          const email = document.getElementById('login-email').value.trim().toLowerCase();
+          const pwd = document.getElementById('login-pwd').value;
+          const user = state.users.find(u => u.email.toLowerCase() === email && u.password === pwd);
+          if (!user) return showToast('Invalid email or password.');
+          if (!user.isActive) return showToast('This account is disabled.');
+          state.currentUserId = user.id;
+          state.activePage = user.role === 'admin' ? 'admin' : 'dashboard';
+          saveState();
+          render();
+        };
+      }
+
+      const regForm = document.getElementById('reg-form');
+      if (regForm) {
+        regForm.onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById('reg-name').value.trim();
+          const email = document.getElementById('reg-email').value.trim().toLowerCase();
+          const password = document.getElementById('reg-pwd').value;
+          const currency = document.getElementById('reg-cur').value;
+          if (state.users.some(u => u.email.toLowerCase() === email)) return showToast('Email already registered.');
+          const id = uid();
+          state.users.push({ id, name, email, password, role: 'user', currency, theme: 'light', isActive: true });
+          state.budgets[id] = { totalBudget: 15000, categories: {} };
+          state.notifications.push({ id: uid(), userId: id, type: 'system', title: 'Welcome to SmartSpend AI!', message: 'Start by adding your first income or expense.', isRead: false, date: daysAgo(0) });
+          state.currentUserId = id;
+          state.activePage = 'dashboard';
+          saveState();
+          render();
+          showToast('Account created!');
+        };
+      }
+
+      const fpForm = document.getElementById('forgot-form');
+      if (fpForm) {
+        fpForm.onsubmit = (e) => {
+          e.preventDefault();
+          const email = document.getElementById('fp-email').value.trim().toLowerCase();
+          const pwd = document.getElementById('fp-pwd').value;
+          const user = state.users.find(u => u.email.toLowerCase() === email);
+          if (!user) return showToast('No account found with that email.');
+          user.password = pwd;
+          state.publicView = 'login';
+          saveState();
+          render();
+          showToast('Password updated! You can now sign in.');
+        };
+      }
+    }
+
+    function bindAppEvents(data, analysis) {
+      document.querySelectorAll('[data-page]').forEach(el => {
+        el.onclick = (e) => {
+          e.preventDefault();
+          state.activePage = el.dataset.page;
+          saveState();
+          render();
+        };
+      });
+
+      const sb = document.getElementById('sidebar'), sbBg = document.getElementById('sb-backdrop');
+      const closeSb = () => { sb?.classList.remove('open'); sbBg?.classList.add('hidden'); };
+      document.getElementById('sb-open')?.addEventListener('click', () => { sb.classList.add('open'); sbBg.classList.remove('hidden'); });
+      document.getElementById('sb-close')?.addEventListener('click', closeSb);
+      if (sbBg) sbBg.onclick = closeSb;
+
+      document.getElementById('lang-select')?.addEventListener('change', (e) => {
+        state.lang = e.target.value;
+        saveState();
+        render();
+      });
+
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        data.user.theme = data.user.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        render();
+      });
+
+      document.getElementById('logout-btn')?.addEventListener('click', () => {
+        state.currentUserId = null;
+        state.publicView = 'login';
+        saveState();
+        render();
+      });
+
+      // Natural Language & Voice Quick-Add
+      document.getElementById('voice-btn')?.addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return showToast('Voice input not supported in this browser — type in the box!');
+        const rec = new SR();
+        rec.lang = 'en-IN';
+        showToast('Listening... speak your expense or income');
+        rec.onresult = (ev) => {
+          const spoken = ev.results?.[0]?.[0]?.transcript || '';
+          const inp = document.getElementById('nlp-input');
+          if (inp) inp.value = spoken;
+        };
+        rec.onerror = () => showToast('Could not access mic — you can type directly in Quick-Add!');
+        rec.start();
+      });
+
+      document.getElementById('nlp-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = document.getElementById('nlp-input').value;
+        const parsed = parseNaturalTransaction(raw);
+        if (!parsed.amount || parsed.amount <= 0) return showToast('Please include an amount, e.g. "Spent 350 on lunch".');
+        if (parsed.txType === 'income') {
+          state.incomes.unshift({ id: uid(), userId: data.user.id, title: parsed.title, amount: parsed.amount, category: parsed.category, date: daysAgo(0), description: 'Smart Quick-Add' });
+          showToast(`Logged income: ${parsed.title} (+${money(parsed.amount)})`);
+        } else {
+          state.expenses.unshift({ id: uid(), userId: data.user.id, title: parsed.title, amount: parsed.amount, category: parsed.category, paymentType: parsed.paymentType, date: daysAgo(0) });
+          showToast(`Logged ${parsed.category}: ${parsed.title} (-${money(parsed.amount)})`);
+        }
+        saveState(); render();
+      });
+
+      // Income
+      document.getElementById('income-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.incomes.unshift({
+          id: uid(), userId: data.user.id,
+          title: document.getElementById('inc-title').value.trim(),
+          amount: Number(document.getElementById('inc-amt').value),
+          category: document.getElementById('inc-cat').value,
+          date: document.getElementById('inc-date').value,
+          description: document.getElementById('inc-desc').value.trim()
+        });
+        saveState(); render(); showToast('Income added!');
+      });
+      document.querySelectorAll('.del-inc').forEach(btn => btn.onclick = () => {
+        state.incomes = state.incomes.filter(i => i.id !== btn.dataset.id);
+        saveState(); render(); showToast('Income removed.');
+      });
+      document.getElementById('inc-search')?.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('.inc-row').forEach(r => r.classList.toggle('hidden', !r.dataset.search.includes(q)));
+      });
+
+      // Expenses & Receipt Scanner
+      document.querySelectorAll('.sample-rcp').forEach(btn => btn.onclick = () => {
+        const box = document.getElementById('rcp-text');
+        if (box) box.value = btn.dataset.sample;
+      });
+      document.getElementById('parse-rcp-btn')?.addEventListener('click', () => {
+        const txt = document.getElementById('rcp-text')?.value || '';
+        if (!txt.trim()) return showToast('Paste or select a sample receipt first.');
+        const res = parseReceiptText(txt);
+        document.getElementById('exp-title').value = res.title;
+        if (res.amount > 0) document.getElementById('exp-amt').value = res.amount;
+        document.getElementById('exp-cat').value = res.category;
+        document.getElementById('exp-date').value = res.date;
+        document.getElementById('ai-cat-hint').textContent = `Extracted from receipt → "${res.category}"`;
+        showToast('Receipt fields extracted into form!');
+      });
+      document.getElementById('ai-cat-btn')?.addEventListener('click', () => {
+        const res = classifyExpenseText(document.getElementById('exp-title').value);
+        document.getElementById('exp-cat').value = res.category;
+        document.getElementById('ai-cat-hint').textContent = `AI suggested "${res.category}" (${Math.round(res.confidence * 100)}% confidence)`;
+      });
+      document.getElementById('expense-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Number(document.getElementById('exp-amt').value);
+        const title = document.getElementById('exp-title').value.trim();
+        state.expenses.unshift({
+          id: uid(), userId: data.user.id, title, amount: amt,
+          category: document.getElementById('exp-cat').value,
+          paymentType: document.getElementById('exp-pay').value,
+          date: document.getElementById('exp-date').value
+        });
+        const avg = data.expenses.length ? data.expenses.reduce((s, x) => s + Number(x.amount), 0) / data.expenses.length : 0;
+        if (avg > 0 && amt > avg * 2.2) {
+          state.notifications.unshift({ id: uid(), userId: data.user.id, type: 'anomaly', title: 'Unusual expense detected', message: `"${title}" (${money(amt)}) is higher than your typical expense.`, isRead: false, date: daysAgo(0) });
+        }
+        saveState(); render(); showToast('Expense recorded!');
+      });
+      document.querySelectorAll('.del-exp').forEach(btn => btn.onclick = () => {
+        state.expenses = state.expenses.filter(i => i.id !== btn.dataset.id);
+        saveState(); render(); showToast('Expense removed.');
+      });
+      document.getElementById('exp-search')?.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('.exp-row').forEach(r => r.classList.toggle('hidden', !r.dataset.search.includes(q)));
+      });
+
+      // Budgets
+      document.getElementById('budget-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cats = {};
+        document.querySelectorAll('.bud-cat-input').forEach(inp => { cats[inp.dataset.cat] = Number(inp.value || 0); });
+        state.budgets[data.user.id] = { totalBudget: Number(document.getElementById('bud-total').value || 0), categories: cats };
+        saveState(); render(); showToast('Budget plan saved!');
+      });
+
+      // Transactions filter
+      const filterTx = () => {
+        const q = (document.getElementById('tx-search')?.value || '').toLowerCase();
+        const t = document.getElementById('tx-type')?.value || 'all';
+        document.querySelectorAll('.tx-row').forEach(r => {
+          const ok = (t === 'all' || r.dataset.type === t) && r.dataset.search.includes(q);
+          r.classList.toggle('hidden', !ok);
+        });
+      };
+      document.getElementById('tx-search')?.addEventListener('input', filterTx);
+      document.getElementById('tx-type')?.addEventListener('change', filterTx);
+
+      // Analyzer test
+      document.getElementById('test-cat-btn')?.addEventListener('click', () => {
+        const res = classifyExpenseText(document.getElementById('test-cat-input').value);
+        document.getElementById('test-cat-out').innerHTML = `Predicted Category: <strong style="color:var(--primary);">${esc(res.category)}</strong> (${Math.round(res.confidence * 100)}% confidence)`;
+      });
+
+      // Chat
+      const askChat = (q) => {
+        state.chatMessages.push({ sender: 'user', text: q });
+        state.chatMessages.push({ sender: 'bot', text: answerChat(q, data, analysis) });
+        saveState(); render();
+        const log = document.getElementById('chat-log');
+        if (log) log.scrollTop = log.scrollHeight;
+      };
+      document.querySelectorAll('.quick-q').forEach(b => b.onclick = () => askChat(b.dataset.q));
+      document.getElementById('chat-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('chat-input').value.trim();
+        if (q) askChat(q);
+      });
+
+      // Savings
+      document.getElementById('goal-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.goals.push({
+          id: uid(), userId: data.user.id,
+          title: document.getElementById('g-title').value.trim(),
+          targetAmount: Number(document.getElementById('g-target').value),
+          savedAmount: Number(document.getElementById('g-saved').value || 0),
+          targetDate: document.getElementById('g-date').value
+        });
+        saveState(); render(); showToast('Savings goal added!');
+      });
+      document.querySelectorAll('.add-goal-amt').forEach(b => b.onclick = () => {
+        const g = state.goals.find(x => x.id === b.dataset.id);
+        if (g) g.savedAmount = Math.min(g.targetAmount, Number(g.savedAmount) + Number(b.dataset.amt));
+        saveState(); render(); showToast('Savings updated!');
+      });
+      document.querySelectorAll('.del-goal').forEach(b => b.onclick = () => {
+        state.goals = state.goals.filter(g => g.id !== b.dataset.id);
+        saveState(); render();
+      });
+
+      // What-If Simulator
+      document.getElementById('sim-cut')?.addEventListener('input', (e) => {
+        const el = document.getElementById('sim-cut-val');
+        if (el) el.textContent = money(e.target.value);
+      });
+      document.getElementById('sim-cut')?.addEventListener('change', (e) => {
+        state.simCut = Number(e.target.value); saveState(); render();
+      });
+      document.getElementById('sim-extra')?.addEventListener('input', (e) => {
+        const el = document.getElementById('sim-extra-val');
+        if (el) el.textContent = money(e.target.value);
+      });
+      document.getElementById('sim-extra')?.addEventListener('change', (e) => {
+        state.simExtra = Number(e.target.value); saveState(); render();
+      });
+
+      // Bills
+      document.getElementById('log-paid-bills')?.addEventListener('click', () => {
+        const paidBills = data.bills.filter(b => b.status === 'paid');
+        if (!paidBills.length) return showToast('Mark a bill as Paid first to log it.');
+        paidBills.forEach(b => {
+          state.expenses.unshift({ id: uid(), userId: data.user.id, title: b.title, amount: Number(b.amount), category: 'Bills', paymentType: 'NetBanking', date: daysAgo(0) });
+        });
+        saveState(); render(); showToast(`Logged ${paidBills.length} paid bill(s) to expenses!`);
+      });
+      document.getElementById('bill-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.bills.push({
+          id: uid(), userId: data.user.id,
+          title: document.getElementById('b-title').value.trim(),
+          amount: Number(document.getElementById('b-amt').value),
+          category: document.getElementById('b-cat').value,
+          dueDate: document.getElementById('b-date').value,
+          status: 'upcoming'
+        });
+        saveState(); render(); showToast('Bill reminder saved!');
+      });
+      document.querySelectorAll('.toggle-bill').forEach(b => b.onclick = () => {
+        const bill = state.bills.find(x => x.id === b.dataset.id);
+        if (bill) bill.status = bill.status === 'paid' ? 'upcoming' : 'paid';
+        saveState(); render();
+      });
+      document.querySelectorAll('.del-bill').forEach(b => b.onclick = () => {
+        state.bills = state.bills.filter(x => x.id !== b.dataset.id);
+        saveState(); render();
+      });
+
+      // Split Expenses
+      document.getElementById('split-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('sp-title').value.trim();
+        const total = Number(document.getElementById('sp-total').value);
+        const names = document.getElementById('sp-members').value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!names.length) return showToast('Enter at least 1 friend name.');
+        const perPerson = Math.round(total / (names.length + 1));
+        state.splits.unshift({
+          id: uid(), userId: data.user.id, title, total, paidBy: 'You', date: daysAgo(0),
+          members: names.map(name => ({ name, share: perPerson, settled: false }))
+        });
+        saveState(); render(); showToast('Split expense created!');
+      });
+      document.querySelectorAll('.toggle-split-member').forEach(b => b.onclick = () => {
+        const sp = state.splits.find(x => x.id === b.dataset.sp);
+        if (sp && sp.members[b.dataset.idx]) sp.members[b.dataset.idx].settled = !sp.members[b.dataset.idx].settled;
+        saveState(); render();
+      });
+      document.querySelectorAll('.del-split').forEach(b => b.onclick = () => {
+        state.splits = state.splits.filter(x => x.id !== b.dataset.id);
+        saveState(); render();
+      });
+
+      // Loans & EMI Planner
+      document.getElementById('emi-extra-slider')?.addEventListener('input', (e) => {
+        const el = document.getElementById('emi-extra-val');
+        if (el) el.textContent = `+${money(e.target.value)} / mo`;
+      });
+      document.getElementById('emi-extra-slider')?.addEventListener('change', (e) => {
+        state.emiExtra = Number(e.target.value); saveState(); render();
+      });
+      document.getElementById('loan-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.loans.unshift({
+          id: uid(), userId: data.user.id,
+          title: document.getElementById('ln-title').value.trim(),
+          principal: Number(document.getElementById('ln-prin').value),
+          annualRate: Number(document.getElementById('ln-rate').value),
+          months: Number(document.getElementById('ln-months').value)
+        });
+        saveState(); render(); showToast('Loan added to EMI planner!');
+      });
+      document.querySelectorAll('.del-loan').forEach(b => b.onclick = () => {
+        state.loans = state.loans.filter(x => x.id !== b.dataset.id);
+        saveState(); render();
+      });
+
+      // Calendar
+      document.getElementById('cal-prev')?.addEventListener('click', () => {
+        const d = new Date(state.calYear, state.calMonth - 1, 1);
+        state.calYear = d.getFullYear(); state.calMonth = d.getMonth(); saveState(); render();
+      });
+      document.getElementById('cal-next')?.addEventListener('click', () => {
+        const d = new Date(state.calYear, state.calMonth + 1, 1);
+        state.calYear = d.getFullYear(); state.calMonth = d.getMonth(); saveState(); render();
+      });
+
+      // Reports
+      document.querySelectorAll('.rep-period').forEach(b => b.onclick = () => { state.reportPeriod = b.dataset.p; saveState(); render(); });
+      document.getElementById('export-csv')?.addEventListener('click', () => {
+        const rows = [['Type', 'Title', 'Category', 'Amount', 'Date'],
+          ...data.incomes.map(i => ['Income', i.title, i.category, i.amount, i.date]),
+          ...data.expenses.map(e => ['Expense', e.title, e.category, e.amount, e.date])];
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = 'smartspend-report.csv'; a.click();
+      });
+      document.getElementById('export-pdf')?.addEventListener('click', () => window.print());
+
+      // Notifications
+      document.querySelectorAll('.mark-read').forEach(b => b.onclick = () => {
+        const n = state.notifications.find(x => x.id === b.dataset.id);
+        if (n) n.isRead = true; saveState(); render();
+      });
+      document.getElementById('mark-all-read')?.addEventListener('click', () => {
+        state.notifications.forEach(n => { if (n.userId === data.user.id) n.isRead = true; });
+        saveState(); render();
+      });
+
+      // Profile & Settings
+      document.getElementById('profile-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        data.user.name = document.getElementById('prof-name').value.trim();
+        data.user.currency = document.getElementById('prof-cur').value;
+        data.user.theme = document.getElementById('prof-theme').value;
+        saveState(); render(); showToast('Profile updated!');
+      });
+      document.getElementById('pwd-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (document.getElementById('cur-pwd').value !== data.user.password) return showToast('Current password is incorrect.');
+        data.user.password = document.getElementById('new-pwd').value;
+        saveState(); render(); showToast('Password changed!');
+      });
+      document.getElementById('export-json')?.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+        a.download = 'smartspend-data.json'; a.click();
+      });
+      document.getElementById('reset-demo')?.addEventListener('click', () => {
+        state = createDefaultData();
+        state.currentUserId = 'u1';
+        saveState(); render(); showToast('Demo data reset!');
+      });
+
+      // Support & Admin
+      document.getElementById('fb-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.feedback.unshift({
+          id: uid(), userId: data.user.id, userName: data.user.name,
+          subject: document.getElementById('fb-sub').value.trim(),
+          type: document.getElementById('fb-type').value,
+          message: document.getElementById('fb-msg').value.trim(),
+          status: 'open', adminReply: '', date: daysAgo(0)
+        });
+        saveState(); render(); showToast('Support request submitted!');
+      });
+      document.querySelectorAll('.toggle-user').forEach(b => b.onclick = () => {
+        const usr = state.users.find(x => x.id === b.dataset.id);
+        if (usr) usr.isActive = !usr.isActive; saveState(); render();
+      });
+      document.querySelectorAll('.resolve-fb').forEach(b => b.onclick = () => {
+        const fb = state.feedback.find(x => x.id === b.dataset.id);
+        if (fb) { fb.status = 'resolved'; fb.adminReply = 'Reviewed and resolved by Admin.'; }
+        saveState(); render();
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

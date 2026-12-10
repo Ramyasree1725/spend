@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "SmartSpend AI REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ready-to-import Postman collection for SmartSpend AI MERN + Python ML APIs."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ananya Sharma\",\n  \"email\": \"ananya@smartspend.ai\",\n  \"password\": \"Password123\",\n  \"currency\": \"INR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ananya@smartspend.ai\",\n  \"password\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finance CRUD",
+      "item": [
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/dashboard"
+          }
+        },
+        {
+          "name": "Add Income",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/incomes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Monthly Tech Salary\",\n  \"amount\": 42000,\n  \"category\": \"Salary\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/expenses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Organic Vegetables\",\n  \"amount\": 450,\n  \"category\": \"Food\",\n  \"paymentType\": \"UPI\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Save Monthly Budget",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": 12,\n  \"year\": 2026,\n  \"totalBudget\": 20000,\n  \"categories\": [\n    { \"name\": \"Food\", \"limit\": 4500 },\n    { \"name\": \"Travel\", \"limit\": 2500 }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI & ML",
+      "item": [
+        {
+          "name": "Categorize Expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/ai/categorize",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Metro train smart card recharge\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Expense Predictions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/ai/predictions"
+          }
+        },
+        {
+          "name": "Ask AI Finance Chatbot",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/ai/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What are my highest expenses?\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

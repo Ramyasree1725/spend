@@ -1,0 +1,44 @@
+Date,Description,Amount,Category,Payment_Type,Day,Month,Year,Income,Total_Expenses
+2026-09-02,Monthly rice dal and cooking oil,1240.00,Food,UPI,2,9,2026,40000.00,14920.00
+2026-09-04,Metro train smart card recharge,600.00,Travel,UPI,4,9,2026,40000.00,14920.00
+2026-09-06,College textbooks and reference guides,1950.00,Education,Card,6,9,2026,40000.00,14920.00
+2026-09-08,Monthly electricity bill payment,1580.00,Bills,NetBanking,8,9,2026,40000.00,14920.00
+2026-09-11,Home broadband internet bill,999.00,Bills,NetBanking,11,9,2026,40000.00,14920.00
+2026-09-14,Weekend movie ticket and popcorn,740.00,Entertainment,Card,14,9,2026,40000.00,14920.00
+2026-09-17,Bought fresh vegetables and fruits,680.00,Food,UPI,17,9,2026,40000.00,14920.00
+2026-09-19,Pharmacy medicines and vitamins,890.00,Healthcare,UPI,19,9,2026,40000.00,14920.00
+2026-09-22,Casual cotton shirts and jeans,2450.00,Shopping,Card,22,9,2026,40000.00,14920.00
+2026-09-25,Petrol fuel refill for bike,1100.00,Travel,UPI,25,9,2026,40000.00,14920.00
+2026-09-27,Lunch with colleagues at cafe,540.00,Food,UPI,27,9,2026,40000.00,14920.00
+2026-09-29,Laundry and dry cleaning,351.00,Other,Cash,29,9,2026,40000.00,14920.00
+2026-09-30,Online Python course subscription,1800.00,Education,Card,30,9,2026,40000.00,14920.00
+2026-10-03,Grocery store weekly essentials,1420.00,Food,UPI,3,10,2026,42000.00,16480.00
+2026-10-05,Prepaid mobile recharge plan,599.00,Bills,UPI,5,10,2026,42000.00,16480.00
+2026-10-09,Monthly electricity bill payment,1640.00,Bills,NetBanking,9,10,2026,42000.00,16480.00
+2026-10-12,New running shoes online,3200.00,Shopping,Card,12,10,2026,42000.00,16480.00
+2026-10-15,Doctor consultation clinic fee,700.00,Healthcare,UPI,15,10,2026,42000.00,16480.00
+2026-10-18,Intercity train ticket booking,1350.00,Travel,Card,18,10,2026,42000.00,16480.00
+2026-10-21,Certification practice test,2999.00,Education,Card,21,10,2026,42000.00,16480.00
+2026-10-24,Dinner order from restaurant,860.00,Food,UPI,24,10,2026,42000.00,16480.00
+2026-10-27,OTT streaming monthly plan,499.00,Entertainment,Card,27,10,2026,42000.00,16480.00
+2026-10-29,Auto rickshaw ride to office,320.00,Travel,Cash,29,10,2026,42000.00,16480.00
+2026-10-30,Home kitchen storage containers,1893.00,Shopping,Card,30,10,2026,42000.00,16480.00
+2026-10-31,House rent monthly transfer,1000.00,Bills,NetBanking,31,10,2026,42000.00,16480.00
+2026-11-02,Bought fresh vegetables and fruits,1120.00,Food,UPI,2,11,2026,42000.00,17390.00
+2026-11-05,Home broadband internet bill,999.00,Bills,NetBanking,5,11,2026,42000.00,17390.00
+2026-11-08,Cab fare to railway station,480.00,Travel,UPI,8,11,2026,42000.00,17390.00
+2026-11-11,Winter jacket discount sale,4800.00,Shopping,Card,11,11,2026,42000.00,17390.00
+2026-11-14,Annual blood test health checkup,1650.00,Healthcare,Card,14,11,2026,42000.00,17390.00
+2026-11-18,Workshop registration fee,1500.00,Education,UPI,18,11,2026,42000.00,17390.00
+2026-11-21,Weekend family dinner,1680.00,Food,Card,21,11,2026,42000.00,17390.00
+2026-11-24,Monthly electricity bill payment,1490.00,Bills,NetBanking,24,11,2026,42000.00,17390.00
+2026-11-27,Concert live show pass,1250.00,Entertainment,Card,27,11,2026,42000.00,17390.00
+2026-11-29,Petrol fuel refill for bike,1150.00,Travel,UPI,29,11,2026,42000.00,17390.00
+2026-11-30,Miscellaneous household repair,1271.00,Other,Cash,30,11,2026,42000.00,17390.00
+2026-12-01,Organic vegetables and groceries,1450.00,Food,UPI,1,12,2026,50500.00,13720.00
+2026-12-02,Metro smart card recharge,600.00,Travel,UPI,2,12,2026,50500.00,13720.00
+2026-12-03,College reference books,1850.00,Education,Card,3,12,2026,50500.00,13720.00
+2026-12-05,Electricity and fiber internet,2350.00,Bills,NetBanking,5,12,2026,50500.00,13720.00
+2026-12-06,Weekend movie and dinner,1120.00,Entertainment,Card,6,12,2026,50500.00,13720.00
+2026-12-07,Winter jacket and sneakers,5400.00,Shopping,Card,7,12,2026,50500.00,13720.00
+2026-12-08,Pharmacy health checkup,950.00,Healthcare,UPI,8,12,2026,50500.00,13720.00
